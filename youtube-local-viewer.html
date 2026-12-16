@@ -105,7 +105,6 @@ section.stage{flex:1;display:flex;flex-direction:column;align-items:center;justi
 :fullscreen .player-wrap,:fullscreen .placeholder,:fullscreen .controls,:fullscreen .transcript{max-width:none}
 :fullscreen .player-wrap,:fullscreen .placeholder{max-height:calc(100vh - 130px);margin:auto}
 .controls{width:100%;max-width:960px;display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap;flex:none}
-.controls .spacer{flex:1}
 header .now{font-size:12px;color:var(--text);max-width:45vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-left:auto;padding:3px 10px;background:var(--panel2);border:1px solid var(--border);border-radius:6px}
 header .fs-btn{font-size:12px;padding:5px 10px;flex:none}
 header .fs-btn.active{color:var(--accent);border-color:var(--accent)}
@@ -149,15 +148,6 @@ header .lang-sel:hover{border-color:#4aa589}
 .tr-tabs .tr-tab.active{color:var(--text);background:var(--panel2);border-color:var(--border);margin-bottom:-1px;padding-bottom:7px}
 /* dictation mode */
 .dict{display:flex;flex-direction:column;min-height:0;flex:none;height:260px}
-.dict-bar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--border);flex:none}
-.dict-bar button{font-size:11px;padding:5px 9px;flex:none}
-.dict-bar .dict-play{color:#7fd1b9;border-color:#356b5b}
-.dict-bar .dict-play:hover{border-color:#4aa589;background:rgba(127,209,185,.08)}
-.dict-bar .dict-prog{font-family:ui-monospace,monospace;font-size:12px;color:var(--text);width:52px;text-align:center;background:var(--panel2);border:1px solid var(--border);border-radius:5px;padding:4px 2px;appearance:textfield;-moz-appearance:textfield}
-.dict-bar .dict-prog::-webkit-inner-spin-button,.dict-bar .dict-prog::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-.dict-bar .dict-prog:focus{outline:none;border-color:#4aa589}
-.dict-bar .dict-prog-total{font-family:ui-monospace,monospace;font-size:12px;color:var(--muted);white-space:nowrap}
-.dict-bar .dict-spacer{flex:1}
 .dict-main{display:flex;flex-direction:column;gap:9px;padding:12px;flex:1;min-height:0;overflow-y:auto}
 .dict-label{font-size:12px;color:var(--muted)}
 .dict-main textarea{width:100%;height:92px;min-height:92px;resize:none;background:var(--panel2);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:10px 12px;font-size:13px;line-height:1.6;font-family:inherit;outline:none;flex:none}
@@ -170,8 +160,6 @@ header .lang-sel:hover{border-color:#4aa589}
 .dict-result .bad{color:#ff8a8a;text-decoration:underline;text-decoration-color:#a44}
 .dict-result .miss{color:#ff8a8a;opacity:.75}
 .dict-result .score{display:inline-block;margin-left:10px;padding:2px 9px;border-radius:10px;background:var(--panel2);font-size:11px;font-family:ui-monospace,monospace}
-.rec-tip{padding:6px 12px;font-size:11px;color:var(--muted);border-bottom:1px solid var(--border);flex:none;line-height:1.6}
-.rec-tip b{color:#ff8a8a;font-weight:500}
 /* shadowing (step-by-step) mode for the Recording tab */
 .shadow{display:flex;flex-direction:column;min-height:0;flex:none;height:260px}
 .sh-caption{font-size:15px;line-height:1.7;padding:16px;background:var(--panel2);border:1px solid var(--border);border-radius:8px;color:var(--text);height:92px;flex:none;overflow-y:auto}
