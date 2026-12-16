@@ -1806,9 +1806,11 @@ function setDictMode(on){
   if(on){
     stopDictPlayback();stopShadowPlayback();
     if(dictAnswered.length!==trSentences.length)dictAnswered=new Array(trSentences.length).fill(false);
+    dictIdx=shadowIdxAtPlayhead();   // start on the sentence under the video, like the Recording tab
     renderDict();
   }else{
-    stopDictPlayback();
+    stopDictPlayback();stopShadowPlayback();
+    shIdx=shadowIdxAtPlayhead();
     renderShadow();
     // the shared status bar still holds the Dictation line — swap it back
     if(trSentences.length)setTrInfo('');
@@ -2098,18 +2100,22 @@ function shadowIdxAtPlayhead(){
 /* keep the shadowing card on the sentence the video is actually playing.
    Skip while shadowing/record/compare own the playhead, or it would fight them. */
 function syncShadowPlayhead(){
-  if(!trOpen||dictMode||!trSentences.length)return;
+  if(!trOpen||!trSentences.length)return;
   if(!player||!player.getCurrentTime)return;
   // follow only while the video is actually playing; when it pauses at a sentence
-  // end (shadow flow), keep that sentence so the user can record it
+  // end (shadow/dictation flow), keep that sentence so the user can record/type it
   try{if(player.getPlayerState&&player.getPlayerState()!==1)return;}catch(e){}
-  if(shTimer||recTarget!==null||recPending>=0||cmpTimer)return;
+  if(shTimer||dictTimer||recTarget!==null||recPending>=0||cmpTimer)return;
   const idx=shadowIdxAtPlayhead();
-  if(idx!==shIdx){shIdx=idx;renderShadow();}
+  // both tabs follow the same playhead; only the card to refresh differs
+  if(dictMode){if(idx!==dictIdx){dictIdx=idx;renderDict();}}
+  else{if(idx!==shIdx){shIdx=idx;renderShadow();}}
 }
 function resetShadow(){
   stopShadowPlayback();
-  shIdx=shadowIdxAtPlayhead();   // start at the sentence under the playhead, not always #1
+  const idx=shadowIdxAtPlayhead();   // start at the sentence under the playhead, not always #1
+  shIdx=idx;
+  dictIdx=idx;                       // keep both tabs aligned when switching between them
   renderShadow();
 }
 /* ---------- YouTube iframe API (loaded lazily) ---------- */
