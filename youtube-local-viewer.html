@@ -28,6 +28,7 @@ header .badge.conn.st-check .dot{background:#e8c15a;animation:connpulse 1s infin
 @keyframes connpulse{50%{opacity:.35}}
 main{display:flex;flex:1;min-height:0}
 aside{width:360px;border-right:1px solid var(--border);display:flex;flex-direction:column;background:var(--panel)}
+body.aside-hidden aside{display:none}
 .tabs{display:flex;border-bottom:1px solid var(--border);flex:none}
 .tab{flex:1;padding:12px 0;text-align:center;font-size:12px;cursor:pointer;border-bottom:2px solid transparent;color:var(--muted);user-select:none}
 .tab:hover{color:var(--text)}
@@ -213,6 +214,7 @@ footer{padding:8px 20px;border-top:1px solid var(--border);font-size:11px;color:
     <option value="zh-CN">简体中文</option>
     <option value="zh-TW">繁體中文</option>
   </select>
+  <button class="fs-btn" id="asideBtn" data-i18n-title="Hide or show the playlist sidebar" title="Hide or show the playlist sidebar">☰ Hide list</button>
   <button class="fs-btn" id="fsBtn" data-i18n-title="Fullscreen (hide browser UI)" data-i18n="⛶ Fullscreen" title="Fullscreen (hide browser UI)">⛶ Fullscreen</button>
 </header>
 <main>
@@ -536,7 +538,10 @@ const I18N={
 'Speech starts early by':'语音提前开始',
 'Start audio this much before the caption time (auto captions lag the real speech)':'在原字幕时间前这么早开始播放声音（自动字幕比真实语音滞后）',
 'Reset to defaults':'恢复默认',
-'Retry connection':'重新检测连接'
+'Retry connection':'重新检测连接',
+'Hide or show the playlist sidebar':'隐藏或显示播放列表栏',
+'☰ Hide list':'☰ 隐藏列表',
+'☰ Show list':'☰ 显示列表'
 },
 'zh-TW':{
 'Local YouTube Viewer':'本機 YouTube 播放器',
@@ -705,7 +710,10 @@ const I18N={
 'Speech starts early by':'語音提前開始',
 'Start audio this much before the caption time (auto captions lag the real speech)':'在原字幕時間前這麼早開始播放聲音（自動字幕比真實語音落後）',
 'Reset to defaults':'恢復預設',
-'Retry connection':'重新偵測連線'
+'Retry connection':'重新偵測連線',
+'Hide or show the playlist sidebar':'隱藏或顯示播放清單欄',
+'☰ Hide list':'☰ 隱藏清單',
+'☰ Show list':'☰ 顯示清單'
 }
 };
 let LANG='en';
@@ -1039,6 +1047,27 @@ document.addEventListener('fullscreenchange',()=>{
   fsBtn.textContent=on?t('⛶ Exit fullscreen'):t('⛶ Fullscreen');
   fsBtn.classList.toggle('active',on);
 });
+/* Collapsible playlist sidebar. Purely a local view preference (like playback
+   speed) — never part of the shared state, so it won't affect other browsers. */
+const ASIDE_KEY='yt-viewer-aside-hidden';
+let asideHidden=false;
+try{asideHidden=localStorage.getItem(ASIDE_KEY)==='1';}catch(e){}
+function syncAsideBtn(){
+  const b=document.getElementById('asideBtn');
+  if(!b)return;
+  b.textContent=t(asideHidden?'☰ Show list':'☰ Hide list');
+  b.classList.toggle('active',asideHidden);
+}
+function applyAside(){
+  document.body.classList.toggle('aside-hidden',asideHidden);
+  syncAsideBtn();
+}
+document.getElementById('asideBtn').onclick=()=>{
+  asideHidden=!asideHidden;
+  try{localStorage.setItem(ASIDE_KEY,asideHidden?'1':'0');}catch(e){}
+  applyAside();
+};
+applyAside();
 document.getElementById('input').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();document.getElementById('addBtn').click();}});
 
 /* ---------- channel ---------- */
@@ -2193,6 +2222,7 @@ function applyLang(){
   // fullscreen label is state-dependent
   const fsb=document.getElementById('fsBtn');
   if(fsb)fsb.textContent=document.fullscreenElement?t('⛶ Exit fullscreen'):t('⛶ Fullscreen');
+  if(typeof syncAsideBtn==='function')syncAsideBtn();
   // re-render dynamic regions built from JS
   syncRevealBtn();
   if(typeof renderShadow==='function')renderShadow();
