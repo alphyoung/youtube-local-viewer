@@ -468,7 +468,6 @@ const I18N={
 'Previous sentence':'上一句',
 'Next sentence':'下一句',
 'Jump to sentence number':'输入句子编号跳转到该句',
-'❚❚ Pause':'❚❚ 暂停',
 'Type what you hear, then check it against the original:':'输入你听到的内容，然后与原文对照：',
 'Listen and type the sentence here...':'在这里听写句子…',
 '✓ Check answer':'✓ 核对答案',
@@ -638,7 +637,6 @@ const I18N={
 'Previous sentence':'上一句',
 'Next sentence':'下一句',
 'Jump to sentence number':'輸入句子編號跳轉到該句',
-'❚❚ Pause':'❚❚ 暫停',
 'Type what you hear, then check it against the original:':'輸入你聽到的內容，然後與原文對照：',
 'Listen and type the sentence here...':'在這裡聽寫句子…',
 '✓ Check answer':'✓ 核對答案',
@@ -1741,7 +1739,7 @@ document.getElementById('trCopy').onclick=async()=>{
 const navPrev=document.getElementById('navPrev'), navNext=document.getElementById('navNext');
 const navProg=document.getElementById('navProg'), navTotal=document.getElementById('navTotal');
 const navPlay=document.getElementById('navPlay');
-function setNavPlayLabel(playing){navPlay.textContent=t(playing?'❚❚ Pause':'▶ Play sentence');}
+function setNavPlayLabel(playing){navPlay.textContent=t(playing?'■ Stop':'▶ Play sentence');}
 function refreshNav(){
   const idx=dictMode?dictIdx:shIdx;
   navProg.max=trSentences.length;
