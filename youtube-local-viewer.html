@@ -1,0 +1,2326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<link rel="icon" type="image/x-icon" href="app-icon-y.ico" />
+<title data-i18n="Local YouTube Viewer">Local YouTube Viewer</title>
+<style>
+:root{
+  --bg:#0e0e10; --panel:#18181c; --panel2:#222228; --text:#e8e8ec;
+  --muted:#9a9aa5; --accent:#ff4a4a; --accent2:#ff6b6b; --border:#2c2c34;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+header{padding:13px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
+header h1{font-size:16px;margin:0;font-weight:600;display:flex;align-items:center;gap:10px}
+.brand-y{width:22px;height:22px;flex:none;border-radius:6px;background:linear-gradient(180deg,#ff4444,#b60e0e);color:#fff;font:800 15px/1 Arial,sans-serif;display:inline-flex;align-items:center;justify-content:center}
+header .badge{font-size:11px;color:var(--muted);border:1px solid var(--border);border-radius:20px;padding:3px 9px}
+header .badge.conn{display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none;transition:border-color .2s,color .2s}
+header .badge.conn .dot{width:7px;height:7px;border-radius:50%;background:var(--muted);flex:none}
+header .badge.conn.st-ok{color:#4ade80;border-color:#2f5c40}
+header .badge.conn.st-ok .dot{background:#4ade80;box-shadow:0 0 6px #4ade80}
+header .badge.conn.st-bad{color:#ff6b6b;border-color:#6b3030}
+header .badge.conn.st-bad .dot{background:#ff6b6b;box-shadow:0 0 6px #ff6b6b}
+header .badge.conn.st-check{color:var(--muted)}
+header .badge.conn.st-check .dot{background:#e8c15a;animation:connpulse 1s infinite}
+@keyframes connpulse{50%{opacity:.35}}
+main{display:flex;flex:1;min-height:0}
+aside{width:360px;border-right:1px solid var(--border);display:flex;flex-direction:column;background:var(--panel)}
+.tabs{display:flex;border-bottom:1px solid var(--border);flex:none}
+.tab{flex:1;padding:12px 0;text-align:center;font-size:12px;cursor:pointer;border-bottom:2px solid transparent;color:var(--muted);user-select:none}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+.panel{display:none;flex:1;min-height:0;flex-direction:column}
+.panel.active{display:flex}
+.box{padding:12px 14px;border-bottom:1px solid var(--border);flex:none}
+.box textarea,.box input{width:100%;background:var(--panel2);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:9px 10px;font-size:12px;font-family:inherit;outline:none}
+.box textarea{height:68px;resize:vertical;line-height:1.5}
+.box input:focus,.box textarea:focus{border-color:var(--accent)}
+.box input::placeholder,.box textarea::placeholder{color:#6a6a75}
+.row{display:flex;gap:8px;margin-top:8px}
+button{cursor:pointer;font-family:inherit;border:1px solid var(--border);border-radius:8px;font-size:12px;padding:8px 12px;background:var(--panel2);color:var(--text)}
+button:hover{border-color:#55555f}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button.primary:hover{background:var(--accent2)}
+button.active{border-color:var(--accent);color:var(--accent)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,.tab:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.busy{opacity:.7;cursor:progress}
+.hint{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.6}
+.list{flex:1;overflow-y:auto;padding:8px}
+.item{display:flex;gap:10px;padding:8px;border-radius:8px;cursor:pointer;align-items:center}
+.item:hover{background:var(--panel2)}
+.item.active{background:var(--panel2);box-shadow:inset 3px 0 0 var(--accent)}
+.item img{width:96px;height:54px;object-fit:cover;border-radius:6px;background:#000;flex:none}
+.item .meta{flex:1;min-width:0}
+.item .title{font-size:12px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.item .sub{font-size:10px;color:var(--muted);margin-top:4px}
+.item .del,.item .fav{opacity:0;font-size:11px;color:var(--muted);padding:4px 6px;background:none;border:none}
+.item:hover .del,.item:hover .fav,.item .fav.on{opacity:1}
+.item .del:hover{color:var(--accent)}
+.item .fav{font-size:15px;line-height:1}
+.item .fav.on{color:#e8c15a}
+.item .fav:hover{color:#e8c15a}
+.empty{padding:30px 16px;text-align:center;color:var(--muted);font-size:12px;line-height:1.8}
+.chan{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:8px;cursor:pointer;font-size:12px}
+.chan:hover{background:var(--panel2)}
+.chan.active{background:var(--panel2);box-shadow:inset 3px 0 0 var(--accent)}
+.chan img{width:34px;height:34px;border-radius:50%;background:#333;flex:none}
+.chan .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chan .rm{opacity:0;color:var(--muted);background:none;border:none;font-size:11px;padding:3px 5px}
+.chan:hover .rm{opacity:1}
+.chan .rm:hover{color:var(--accent)}
+.vid{display:flex;gap:9px;padding:7px;border-radius:8px;align-items:flex-start}
+.vid:hover{background:var(--panel2)}
+.vid img{width:104px;height:59px;object-fit:cover;border-radius:6px;background:#000;flex:none;cursor:pointer}
+.vid .meta{flex:1;min-width:0}
+.vid .t{font-size:12px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.vid .d{font-size:10px;color:var(--muted);margin-top:3px}
+.vid .acts{display:flex;gap:5px;margin-top:6px}
+.vid .acts button{font-size:10px;padding:4px 8px}
+.load-more{display:block;width:calc(100% - 18px);margin:10px 9px 6px;padding:9px;font-size:12px;color:var(--accent);background:var(--panel2);border:1px solid var(--border);border-radius:8px;cursor:pointer}
+.load-more:hover{border-color:var(--accent)}
+section.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;padding:20px;min-width:0;min-height:0;overflow-y:auto;position:relative}
+.msgmask{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:30;background:rgba(10,10,12,.66);padding:20px;backdrop-filter:blur(2px)}
+.msgmask.open{display:flex}
+.msgcard{width:100%;max-width:460px;text-align:center;color:var(--text);background:rgba(24,24,28,.95);border:1px solid var(--border);border-radius:12px;padding:22px 20px;box-shadow:0 14px 44px rgba(0,0,0,.6)}
+.msgcard .msg-icon{font-size:30px;line-height:1;margin-bottom:8px;color:var(--accent)}
+.msgcard p{font-size:13px;line-height:1.6;margin:0 0 8px;white-space:pre-wrap;word-break:break-word}
+.msgcard .msg-hint{font-size:12px;line-height:1.6;margin:0 0 18px;color:var(--muted)}
+.msgcard button{min-width:88px}
+.player-wrap{position:relative;width:100%;max-width:960px;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.5);flex:none}
+.player-wrap iframe,#player{width:100%;height:100%;border:0;display:block}
+.thumb{position:absolute;inset:0;z-index:2;width:100%;height:100%;padding:0;border:0;background:#000;cursor:pointer;display:block;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block;opacity:.82;transition:opacity .2s}
+.thumb:hover img{opacity:1}
+.thumb:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.thumb-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:54px;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.8);pointer-events:none}
+.thumb-hint{position:absolute;left:12px;bottom:10px;font-size:11px;color:#fff;background:rgba(0,0,0,.55);padding:4px 8px;border-radius:5px;pointer-events:none}
+.player-wrap.ready .thumb{display:none}
+.placeholder{width:100%;max-width:960px;aspect-ratio:16/9;border:1px dashed var(--border);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);gap:12px;text-align:center;padding:20px;font-size:13px;flex:none}
+.placeholder svg{opacity:.4}
+:fullscreen section.stage{padding:16px 24px}
+:fullscreen .player-wrap,:fullscreen .placeholder,:fullscreen .controls,:fullscreen .transcript{max-width:none}
+:fullscreen .player-wrap,:fullscreen .placeholder{max-height:calc(100vh - 130px);margin:auto}
+.controls{width:100%;max-width:960px;display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap;flex:none}
+.controls .spacer{flex:1}
+header .now{font-size:12px;color:var(--text);max-width:45vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-left:auto;padding:3px 10px;background:var(--panel2);border:1px solid var(--border);border-radius:6px}
+header .fs-btn{font-size:12px;padding:5px 10px;flex:none}
+header .fs-btn.active{color:var(--accent);border-color:var(--accent)}
+header .lang-sel{flex:none;font-family:inherit;font-size:12px;padding:5px 8px;border:1px solid #356b5b;border-radius:8px;background:var(--panel2);color:#7fd1b9;cursor:pointer;outline:none}
+header .lang-sel:hover{border-color:#4aa589}
+.ctrl-btn{width:40px;height:40px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;flex:none}
+.ctrl-btn.main{background:var(--accent);border-color:var(--accent);color:#fff;width:48px;height:48px}
+.controls .rate-sel{flex:none;font-family:inherit;font-size:12px;padding:7px 8px;border:1px solid var(--border);border-radius:8px;background:var(--panel2);color:var(--text);cursor:pointer;outline:none}
+.controls .rate-sel:hover{border-color:#55555f}
+.transcript{width:100%;max-width:960px;display:none;flex-direction:column;margin-top:12px;border:1px solid var(--border);border-radius:10px;background:var(--panel);overflow:hidden;flex:none}
+.transcript.open{display:flex}
+/* when captions are open, keep the player and the panel on screen together */
+.stage.with-transcript{padding:10px 20px}
+.stage.with-transcript .player-wrap,.stage.with-transcript .placeholder{width:min(100%,calc((100vh - 568px) * 16 / 9))}
+.stage.with-transcript .controls{margin-top:8px}
+.stage.with-transcript .transcript{margin-top:8px}
+.tr-head{display:flex;align-items:center;gap:8px;padding:9px 12px;border-top:1px solid var(--border);flex:none}
+.tr-head select{background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:6px;font-size:11px;padding:4px 7px;outline:none;font-family:inherit}
+.tr-head .tr-info{font-size:11px;color:var(--muted);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tr-head button{flex:none;font-size:11px;padding:5px 9px}
+.tr-head .dict-play{color:#7fd1b9;border-color:#356b5b}
+.tr-head .dict-play:hover{border-color:#4aa589;background:rgba(127,209,185,.08)}
+.tr-head .dict-prog{font-family:ui-monospace,monospace;font-size:12px;color:var(--text);width:52px;text-align:center;background:var(--panel2);border:1px solid var(--border);border-radius:5px;padding:4px 2px;appearance:textfield;-moz-appearance:textfield}
+.tr-head .dict-prog::-webkit-inner-spin-button,.tr-head .dict-prog::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.tr-head .dict-prog:focus{outline:none;border-color:#4aa589}
+/* recording volume settings */
+.dict-actions button.vol-btn{flex:none;font-size:13px;padding:5px 9px;line-height:1}
+.vol-pop{position:fixed;z-index:120;width:290px;background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:14px;box-shadow:0 12px 40px rgba(0,0,0,.55);display:none}
+.vol-pop.open{display:block}
+.vol-pop h3{font-size:12px;margin:0 0 12px;color:var(--text);font-weight:600}
+.vol-row{display:flex;flex-direction:column;gap:5px;margin-bottom:13px}
+.vol-row .vol-lab{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted)}
+.vol-row .vol-lab b{font-family:ui-monospace,monospace;color:var(--text);font-weight:500}
+.vol-row input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}
+.vol-pop .vol-reset{font-size:11px;padding:5px 9px}
+.tr-head .dict-prog-total{font-family:ui-monospace,monospace;font-size:12px;color:var(--muted);white-space:nowrap}
+/* sentence playback sub-tabs: Recording | Dictation */
+.tr-tabs{display:flex;gap:4px;padding:8px 12px 0;border-bottom:1px solid var(--border);flex:none}
+.tr-tabs .tr-tab{padding:6px 14px;font-size:12px;color:var(--muted);cursor:pointer;border:1px solid transparent;border-bottom:none;border-radius:7px 7px 0 0;user-select:none}
+.tr-tabs .tr-tab:hover{color:var(--text)}
+.tr-tabs .tr-tab.active{color:var(--text);background:var(--panel2);border-color:var(--border);margin-bottom:-1px;padding-bottom:7px}
+/* dictation mode */
+.dict{display:flex;flex-direction:column;min-height:0;flex:none;height:300px}
+.dict-bar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--border);flex:none}
+.dict-bar button{font-size:11px;padding:5px 9px;flex:none}
+.dict-bar .dict-play{color:#7fd1b9;border-color:#356b5b}
+.dict-bar .dict-play:hover{border-color:#4aa589;background:rgba(127,209,185,.08)}
+.dict-bar .dict-prog{font-family:ui-monospace,monospace;font-size:12px;color:var(--text);width:52px;text-align:center;background:var(--panel2);border:1px solid var(--border);border-radius:5px;padding:4px 2px;appearance:textfield;-moz-appearance:textfield}
+.dict-bar .dict-prog::-webkit-inner-spin-button,.dict-bar .dict-prog::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.dict-bar .dict-prog:focus{outline:none;border-color:#4aa589}
+.dict-bar .dict-prog-total{font-family:ui-monospace,monospace;font-size:12px;color:var(--muted);white-space:nowrap}
+.dict-bar .dict-spacer{flex:1}
+.dict-main{display:flex;flex-direction:column;gap:9px;padding:12px;flex:1;min-height:0;overflow-y:auto}
+.dict-label{font-size:12px;color:var(--muted)}
+.dict-main textarea{width:100%;height:92px;min-height:92px;resize:none;background:var(--panel2);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:10px 12px;font-size:13px;line-height:1.6;font-family:inherit;outline:none;flex:none}
+.dict-main textarea:focus{border-color:var(--accent)}
+.dict-actions{display:flex;gap:8px;flex-wrap:wrap}
+.dict-actions button{font-size:11px;padding:6px 12px}
+.dict-result{font-size:13px;line-height:1.7;padding:2px 0;word-break:break-word}
+.dict-result .orig{color:var(--muted)}
+.dict-result .ok{color:#7fd1b9}
+.dict-result .bad{color:#ff8a8a;text-decoration:underline;text-decoration-color:#a44}
+.dict-result .miss{color:#ff8a8a;opacity:.75}
+.dict-result .score{display:inline-block;margin-left:10px;padding:2px 9px;border-radius:10px;background:var(--panel2);font-size:11px;font-family:ui-monospace,monospace}
+.rec-tip{padding:6px 12px;font-size:11px;color:var(--muted);border-bottom:1px solid var(--border);flex:none;line-height:1.6}
+.rec-tip b{color:#ff8a8a;font-weight:500}
+/* shadowing (step-by-step) mode for the Recording tab */
+.shadow{display:flex;flex-direction:column;min-height:0;flex:none;height:300px}
+.sh-caption{font-size:15px;line-height:1.7;padding:16px;background:var(--panel2);border:1px solid var(--border);border-radius:8px;color:var(--text);height:92px;flex:none;overflow-y:auto}
+.sh-caption .ts{display:block;font-family:ui-monospace,monospace;font-size:11px;color:var(--muted);margin-bottom:6px}
+.sh-caption.done{border-color:#356b5b}
+.sh-takes{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sh-takes .tk-wrap{display:inline-flex;align-items:center;gap:2px}
+.sh-takes .tk{font-size:11px;padding:4px 9px;border-radius:6px;background:none;border:1px solid #356b5b;color:#7fd1b9;cursor:pointer}
+.sh-takes .tk:hover{border-color:#4aa589;background:rgba(127,209,185,.08)}
+.sh-takes .tk.playing{border-color:#4aa589;background:rgba(127,209,185,.12)}
+.sh-takes .tk-del{font-size:11px;line-height:1;padding:3px 5px;border-radius:6px;background:none;border:1px solid transparent;color:var(--muted);cursor:pointer}
+.sh-takes .tk-del:hover{color:#ff8a8a;border-color:#7a3b3b;background:rgba(255,138,138,.08)}
+.sh-takes .hint{font-size:11px;color:var(--muted)}
+footer{padding:8px 20px;border-top:1px solid var(--border);font-size:11px;color:var(--muted)}
+/* connection overlay */
+.netmask{position:fixed;inset:0;background:transparent;display:none;align-items:center;justify-content:center;z-index:200;padding:24px}
+.netmask.open{display:flex}
+.netmask-card{width:50vw;max-width:640px;min-width:300px;text-align:center;color:var(--text);background:rgba(24,24,28,.82);border:1px solid var(--border);border-radius:14px;padding:28px 24px;box-shadow:0 16px 56px rgba(0,0,0,.55)}
+.netmask-icon{font-size:44px;line-height:1;margin-bottom:16px}
+.netmask-card h2{font-size:20px;margin:0 0 12px;color:#ff6b6b}
+.netmask-card p{font-size:13px;color:var(--muted);line-height:1.7;margin:0 0 22px}
+.netmask-card button{padding:10px 20px}
+@media (max-width:900px){
+  header{padding:10px 14px;gap:8px;flex-wrap:wrap}
+  header h1{font-size:14px}
+  header .now{order:10;flex:1 1 100%;max-width:none;margin-left:0}
+  aside{width:300px}
+  .controls{gap:8px;margin-top:10px}
+  .controls button{padding:7px 9px;font-size:11px}
+  .ctrl-btn{width:36px;height:36px}
+  .ctrl-btn.main{width:42px;height:42px}
+  .tr-head{flex-wrap:wrap}
+  .tr-head .tr-info{order:10;flex:1 1 100%;white-space:normal}
+}
+@media (max-width:640px){
+  main{flex-direction:column}
+  aside{width:100%;max-height:38vh;border-right:0;border-bottom:1px solid var(--border)}
+  section.stage{padding:10px}
+  footer{font-size:10px;line-height:1.6}
+}
+::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:#33333c;border-radius:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="brand-y">Y</span><span data-i18n="Local YouTube Viewer">Local YouTube Viewer</span></h1>
+  <span class="badge conn st-check" id="connBadge" data-i18n-title="Click to recheck the YouTube connection" title="Click to recheck the YouTube connection"><span class="dot"></span><span id="connText" data-i18n="Checking connection...">Checking connection...</span></span>
+  <div class="now" id="now"></div>
+  <select class="lang-sel" id="langSel" data-i18n-title="Interface language" title="Interface language">
+    <option value="en" selected>English</option>
+    <option value="zh-CN">简体中文</option>
+    <option value="zh-TW">繁體中文</option>
+  </select>
+  <button class="fs-btn" id="fsBtn" data-i18n-title="Fullscreen (hide browser UI)" data-i18n="⛶ Fullscreen" title="Fullscreen (hide browser UI)">⛶ Fullscreen</button>
+</header>
+<main>
+  <aside>
+    <div class="tabs">
+      <div class="tab active" data-panel="pl" data-i18n="Playlist">Playlist</div>
+      <div class="tab" data-panel="ch" data-i18n="Channels">Channels</div>
+      <div class="tab" data-panel="fav" data-i18n="Favorites">Favorites</div>
+    </div>
+
+    <div class="panel active" id="panel-pl">
+      <div class="box">
+        <textarea id="input" placeholder="One YouTube link or video ID per line&#10;Optional title: link | My title"></textarea>
+        <div class="row">
+          <button class="primary" id="addBtn" data-i18n="Add to list">Add to list</button>
+          <button id="clearBtn" data-i18n="Clear list">Clear list</button>
+        </div>
+        <div class="hint" id="plHint" aria-live="polite" data-i18n="Supports watch?v=, youtu.be/, /shorts/, /embed/ and plain 11-character IDs.">Supports watch?v=, youtu.be/, /shorts/, /embed/ and plain 11-character IDs.</div>
+      </div>
+      <div class="list" id="list"></div>
+    </div>
+
+    <div class="panel" id="panel-ch">
+      <div class="box">
+        <input id="chSearch" data-i18n-ph="Search channel names, or paste a channel link / ID" placeholder="Search channel names, or paste a channel link / ID">
+        <div class="row">
+          <button class="primary" id="chSearchBtn" data-i18n="Search">Search</button>
+          <button id="chLoadBtn" data-i18n="Load channel">Load channel</button>
+        </div>
+        <div class="hint" id="chHint" aria-live="polite" data-i18n="Click a search result to save it and load its videos. Channel links, @handles and UC IDs all work.">Click a search result to save it and load its videos. Channel links, @handles and UC IDs all work.</div>
+      </div>
+      <div class="list" id="chList"></div>
+    </div>
+
+    <div class="panel" id="panel-fav">
+      <div class="list" id="favList"></div>
+    </div>
+  </aside>
+
+  <section class="stage">
+    <div class="player-wrap" id="pwrap" style="display:none">
+      <div id="player"></div>
+      <button class="thumb" id="thumb" type="button" data-i18n-title="Load and play this video" title="Load and play this video">
+        <img id="thumbImg" data-i18n-alt="Video thumbnail" alt="Video thumbnail" />
+        <span class="thumb-play">▶</span>
+        <span class="thumb-hint" data-i18n="Click to load the player">Click to load the player</span>
+      </button>
+    </div>
+    <div class="placeholder" id="ph">
+      <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M10 9l5 3-5 3z"/></svg>
+      <div data-i18n="Pick a video from the playlist or a channel to start">Pick a video from the playlist or a channel to start</div>
+    </div>
+    <div class="controls">
+      <button class="ctrl-btn" id="prevBtn" data-i18n-title="Previous" title="Previous">⏮</button>
+      <button class="ctrl-btn main" id="playBtn" data-i18n-title="Play / pause" title="Play / pause">▶</button>
+      <button class="ctrl-btn" id="nextBtn" data-i18n-title="Next" title="Next">⏭</button>
+      <button id="shuffleBtn" data-i18n-title="Shuffle the playlist" title="Shuffle the playlist">🔀</button>
+      <button id="loopBtn" data-i18n-title="Repeat the playlist" title="Repeat the playlist">🔁</button>
+      <select id="rateSel" class="rate-sel" data-i18n-title="Playback speed" title="Playback speed" aria-label="Playback speed">
+        <option value="0.25">0.25×</option><option value="0.5">0.5×</option>
+        <option value="0.75">0.75×</option><option value="1" selected>1×</option>
+        <option value="1.25">1.25×</option><option value="1.5">1.5×</option>
+        <option value="1.75">1.75×</option><option value="2">2×</option>
+      </select>
+      <button id="ccBtn" data-i18n-title="Sentence playback" data-i18n="📝 Sentence playback" title="Sentence playback">📝 Sentence playback</button>
+    </div>
+    <div class="transcript" id="transcript">
+      <div class="tr-tabs" id="trTabs">
+        <div class="tr-tab active" data-trmode="tr" data-i18n="Recording">Recording</div>
+        <div class="tr-tab" data-trmode="dict" data-i18n="Dictation">Dictation</div>
+      </div>
+      <div class="shadow" id="shadow" style="display:flex">
+        <div class="dict-main">
+          <div class="sh-caption" id="shCaption"></div>
+          <div class="dict-actions">
+            <button id="shRec" class="primary" data-i18n="● Record">● Record</button>
+            <button id="shRecPlay" data-i18n="▶ Play recording" data-i18n-title="Play only your latest recording of this sentence, without the original video" title="Play only your latest recording of this sentence, without the original video">▶ Play recording</button>
+            <button id="shCompare" data-i18n="▶ Compare" data-i18n-title="Play your latest recording of this sentence (original + yours)" title="Play your latest recording of this sentence (original + yours)">▶ Compare</button>
+            <button id="volBtn" class="vol-btn" data-i18n-title="Recording volume settings" title="Recording volume settings" aria-label="Recording volume settings">⚙</button>
+          </div>
+          <div class="dict-label" data-i18n="Your takes (click Rec to compare, ✕ to delete):">Your takes (click Rec to compare, ✕ to delete):</div>
+          <div class="sh-takes" id="shTakes"></div>
+        </div>
+      </div>
+      <div class="dict" id="dict" style="display:none">
+        <div class="dict-main">
+          <textarea id="dictInput" data-i18n-ph="Listen and type the sentence here..." placeholder="Listen and type the sentence here..." spellcheck="false"></textarea>
+          <div class="dict-actions">
+            <button id="dictCheck" class="primary" data-i18n="✓ Check answer">✓ Check answer</button>
+            <button id="dictReveal">◉ Show original</button>
+            <button id="dictClear" data-i18n="✕ Clear">✕ Clear</button>
+          </div>
+          <div class="dict-label" data-i18n="Type what you hear, then check it against the original:">Type what you hear, then check it against the original:</div>
+          <div class="dict-result" id="dictResult" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="tr-head">
+        <button id="navPrev" data-i18n-title="Previous sentence" title="Previous sentence">←</button>
+        <input class="dict-prog" id="navProg" type="number" min="1" step="1" value="1" data-i18n-title="Jump to sentence number" title="Jump to sentence number" aria-label="Sentence number">
+        <span class="dict-prog-total" id="navTotal">/ 1</span>
+        <button id="navNext" data-i18n-title="Next sentence" title="Next sentence">→</button>
+        <button id="navPlay" class="dict-play" data-i18n-title="Play sentence" title="Play sentence">▶ Play sentence</button>
+        <span class="tr-info" id="trInfo" aria-live="polite" data-i18n="Loading...">Loading...</span>
+        <select id="trLang" data-i18n-title="Caption language" title="Caption language"></select>
+        <span id="trOnlyTools" style="display:flex;gap:8px;align-items:center">
+          <button id="trCopy" data-i18n="Copy all" style="font-size:11px;padding:5px 9px">Copy all</button>
+        </span>
+      </div>
+    </div>
+    <div class="msgmask" id="msgMask">
+      <div class="msgcard" role="alertdialog" aria-live="assertive">
+        <div class="msg-icon">ⓘ</div>
+        <p id="msgMaskText"></p>
+        <p class="msg-hint" id="msgMaskHint"></p>
+        <button class="primary" id="msgMaskOk" data-i18n="OK">OK</button>
+        <button id="msgMaskCancel" data-i18n="Cancel" style="display:none;margin-left:8px">Cancel</button>
+      </div>
+    </div>
+  </section>
+</main>
+<footer><span data-i18n="Playback via the official YouTube iframe · Channel data proxied by the local server · Data stays on this machine">Playback via the official YouTube iframe · Channel data proxied by the local server · Data stays on this machine</span> · <span data-i18n="Shortcuts: Space play/pause · ←/→ previous/next · C sentence playback · F fullscreen · Esc close">Shortcuts: Space play/pause · ←/→ previous/next · C sentence playback · F fullscreen · Esc close</span> · <span id="verTag">v1.0.0</span></footer>
+
+<div class="vol-pop" id="volPop" role="dialog" aria-label="Recording volume settings">
+  <h3 data-i18n="Recording volume settings">Recording volume settings</h3>
+  <label class="vol-row">
+    <span class="vol-lab"><span data-i18n="Original video during compare">Original video during compare</span><b id="volOrigVal">70%</b></span>
+    <input type="range" id="volOrig" min="0" max="100" step="1" value="70" data-i18n-title="Original video volume during compare" title="Original video volume during compare">
+  </label>
+  <label class="vol-row">
+    <span class="vol-lab"><span data-i18n="Your recording during compare">Your recording during compare</span><b id="volRecVal">22%</b></span>
+    <input type="range" id="volRec" min="0" max="100" step="1" value="22" data-i18n-title="Your recording volume during compare" title="Your recording volume during compare">
+  </label>
+  <label class="vol-row">
+    <span class="vol-lab"><span data-i18n="Your recording played alone">Your recording played alone</span><b id="volSoloVal">90%</b></span>
+    <input type="range" id="volSolo" min="0" max="100" step="1" value="90" data-i18n-title="Your recording volume when played alone" title="Your recording volume when played alone">
+  </label>
+  <label class="vol-row">
+    <span class="vol-lab"><span data-i18n="Speech starts early by">Speech starts early by</span><b id="volLeadVal">300ms</b></span>
+    <input type="range" id="volLead" min="0" max="800" step="25" value="300" data-i18n-title="Start audio this much before the caption time (auto captions lag the real speech)" title="Start audio this much before the caption time (auto captions lag the real speech)">
+  </label>
+  <button class="vol-reset" id="volReset" data-i18n="Reset to defaults">Reset to defaults</button>
+</div>
+<div class="netmask" id="netMask">
+  <div class="netmask-card">
+    <div class="netmask-icon">⚠</div>
+    <h2 data-i18n="YouTube connection error">YouTube connection error</h2>
+    <p id="netMaskMsg" data-i18n="This page needs access to YouTube. Check your network connection, then try again.">This page needs access to YouTube. Check your network connection, then try again.</p>
+    <button class="primary" id="netMaskRetry" data-i18n="Retry connection">Retry connection</button>
+  </div>
+</div>
+
+<script>
+/* ---------- i18n: English / Simplified Chinese / Traditional Chinese ---------- */
+const LANG_LABELS={en:'English','zh-CN':'简体中文','zh-TW':'繁體中文'};
+const LANG_ORDER=['en','zh-CN','zh-TW'];
+const I18N={
+'zh-CN':{
+'Local YouTube Viewer':'本地 YouTube 播放器',
+'Click to recheck the YouTube connection':'点击重新检测 YouTube 连接',
+'Checking connection...':'正在检测连接...',
+'Interface language':'界面语言',
+'⛶ Fullscreen':'⛶ 全屏',
+'Fullscreen (hide browser UI)':'全屏（隐藏浏览器界面）',
+'⛶ Exit fullscreen':'⛶ 退出全屏',
+'Playlist':'播放列表',
+'Channels':'频道',
+'Favorites':'收藏',
+'Favorites is empty':'收藏为空',
+'Use the star button on any playlist or channel video to save it here':'点播放列表或频道视频上的星标按钮，即可收藏到这里',
+'Save to favorites':'加入收藏',
+'Remove from favorites':'取消收藏',
+'One YouTube link or video ID per line':'每行一个 YouTube 链接或视频 ID',
+'Optional title: link | My title':'可选标题：链接 | 我的标题',
+'Add to list':'加入列表',
+'Clear list':'清空列表',
+'Supports watch?v=, youtu.be/, /shorts/, /embed/ and plain 11-character IDs.':'支持 watch?v=、youtu.be/、/shorts/、/embed/ 以及 11 位视频 ID。',
+'Skipped {0} line(s) that are not YouTube links or video IDs':'已跳过 {0} 行非 YouTube 链接或视频 ID',
+'Only YouTube channel links, channel IDs or @handles are supported':'仅支持 YouTube 频道链接、频道 ID 或 @用户名',
+'Playlist is empty':'播放列表为空',
+'Paste links or add videos from a channel':'粘贴链接或从频道添加视频',
+'Remove':'移除',
+'Load and play: ':'加载并播放：',
+'Now playing: ':'正在播放：',
+'Video ':'视频 ',
+'Clear the entire playlist?':'清空整个播放列表？',
+'Search channel names, or paste a channel link / ID':'搜索频道名称，或粘贴频道链接 / ID',
+'Search':'搜索',
+'Searching':'搜索中',
+'Load channel':'加载频道',
+'Click a search result to save it and load its videos. Channel links, @handles and UC IDs all work.':'点击搜索结果即可保存并加载其视频。频道链接、@handle 和 UC ID 都支持。',
+'Search results - click a channel to load its videos':'搜索结果 — 点击频道加载其视频',
+'My channels':'我的频道',
+' (empty)':'（空）',
+'Videos (':'视频（',
+') - click a thumbnail to play, click + Add to list':'）— 点击缩略图播放，点击 + 加入列表',
+'▶ Play':'▶ 播放',
+'▶ Play sentence':'▶ 播放本句',
+'+ Add to list':'+ 加入列表',
+'In playlist':'已在列表',
+'Added':'已添加',
+'Loading channel videos...':'正在加载频道视频...',
+'No videos found for this channel. It may be empty or YouTube may have changed its API.':'未找到该频道的视频。可能是频道为空，或 YouTube 改变了接口。',
+'Channel videos loaded. Click a thumbnail to play, or + to add to the playlist.':'频道视频已加载。点击缩略图播放，或点 + 加入列表。',
+'Load more videos':'加载更多视频',
+'Loading more videos...':'正在加载更多视频...',
+'Loaded {0} more videos.':'又加载了 {0} 个视频。',
+'Load failed: {0}':'加载失败：{0}',
+'No channels found. Try the full name or a channel link.':'未找到频道。试试完整名称或频道链接。',
+'Found {0} channels. Click one to load its videos.':'找到 {0} 个频道。点击一个加载其视频。',
+'Search failed: {0}':'搜索失败：{0}',
+'Load and play this video':'加载并播放此视频',
+'Video thumbnail':'视频缩略图',
+'Click to load the player':'点击加载播放器',
+'Pick a video from the playlist or a channel to start':'从播放列表或频道中选择一个视频开始',
+'Previous':'上一个',
+'Play / pause':'播放 / 暂停',
+'Next':'下一个',
+'Shuffle the playlist':'随机播放播放列表',
+'Repeat the playlist':'循环播放播放列表',
+'Sentence playback':'逐句播放',
+'📝 Sentence playback':'📝 逐句播放',
+'Caption language':'字幕语言',
+'Copy all':'复制全部',
+'Play sentence':'播放本句',
+'Playback speed':'播放速度',
+'Copied':'已复制',
+'Loading...':'加载中...',
+'No captions to display.':'没有可显示的字幕。',
+'Your takes (click Rec to compare, ✕ to delete):':'你的录音（点 Rec 对比，点 ✕ 删除）：',
+'▶ Play recording':'▶ 播放录音',
+'Play only your latest recording of this sentence, without the original video':'只播放本句最近一次录音，不播放原视频',
+'▶ Playing your recording only':'▶ 正在播放你的录音（仅录音）',
+'⏸ Pause recording':'⏸ 暂停录音',
+'▶ Resume recording':'▶ 继续录音',
+'⏸ Recording paused':'⏸ 录音已暂停，再点按钮继续播放',
+'▶ Compare':'▶ 对比',
+'Play your latest recording of this sentence (original + yours)':'播放本句最近一次录音（原音 + 你的录音）',
+'Sentence ended. Click Record to say it yourself, or Next to skip.':'本句播放完毕。点「录音」跟读，或点「下一句」跳过。',
+'Recording':'录音',
+'Dictation':'听写',
+'Previous sentence':'上一句',
+'Next sentence':'下一句',
+'Jump to sentence number':'输入句子编号跳转到该句',
+'❚❚ Pause':'❚❚ 暂停',
+'Type what you hear, then check it against the original:':'输入你听到的内容，然后与原文对照：',
+'Listen and type the sentence here...':'在这里听写句子…',
+'✓ Check answer':'✓ 核对答案',
+'◉ Show original':'◉ 显示原文',
+'◉ Hide original':'◉ 隐藏原文',
+'✕ Clear':'✕ 清空',
+'Sentence ended. Type what you heard, then check.':'本句播放完毕。输入你听到的内容，然后核对。',
+'Original: ':'原文：',
+'Your input: ':'你的输入：',
+'Missing: ':'漏掉的词：',
+'Check result: {0}% matched':'核对结果：匹配 {0}%',
+'■ Stop':'■ 停止',
+'● Record':'● 录音',
+'Delete Rec{0}':'删除第 {0} 条录音',
+'Recording saved ({0} s). {1} take(s) saved for this sentence':'录音已保存（{0} 秒）。本句已存 {1} 条录音。',
+'Play recording Rec{0}: original + your recording':'播放第 {0} 条录音 Rec{0}：原音＋你的录音',
+'Recording is unavailable here. Open the page via start-youtube-viewer.bat in Chrome or Edge.':'此处无法录音。请在 Chrome 或 Edge 中通过 start-youtube-viewer.bat 打开页面。',
+'This browser does not support MediaRecorder. Use Chrome or Edge.':'此浏览器不支持录音功能。请使用 Chrome 或 Edge。',
+'Microphone permission denied: {0}':'麦克风权限被拒绝：{0}',
+'Could not start recording: {0}':'无法开始录音：{0}',
+'● Recording sentence {0}. Finish the whole sentence (to . ? or !), then click "■ Stop"':'● 正在录制第 {0} 句。读完整个句子（以 . ? 或 ! 结束），然后点击「■ 停止」',
+'At most 10 takes can be saved for one sentence. Delete a take first.':'每个句子最多保存 10 条录音，请先删除一条。',
+'Recording starts in {0}...':'{0} 秒后开始录音…',
+'Recording cancelled':'已取消录音',
+'Recording was empty and was not saved':'录音为空，未保存',
+'Saving recording...':'正在保存录音...',
+'Save failed: {0}':'保存失败：{0}',
+'Recording deleted':'录音已删除',
+'Recording file not found':'未找到录音文件',
+'Player is not ready':'播放器尚未就绪',
+'Recording {0}':'录音 {0}',
+'Could not load the recording: {0}':'无法加载录音：{0}',
+'▶ Comparing: original (lowered volume) + your recording':'▶ 对比中：原音（已降低音量）+ 你的录音',
+'This video has no captions':'此视频没有字幕',
+' (auto)':'（自动）',
+'Fetch failed':'获取失败',
+'Pick a video first':'请先选择一个视频',
+'Copy failed: {0}':'复制失败：{0}',
+'Fullscreen failed: {0}':'全屏失败：{0}',
+'Playback via the official YouTube iframe · Channel data proxied by the local server · Data stays on this machine':'播放由 YouTube 官方 iframe 提供 · 频道数据经本机服务代理 · 数据仅保存在本机',
+'Shortcuts: Space play/pause · ←/→ previous/next · C sentence playback · F fullscreen · Esc close':'快捷键：空格 播放/暂停 · ←/→ 上一条/下一条 · C 逐句播放 · F 全屏 · Esc 关闭',
+'Channel features need the local server. Open the page via start-youtube-viewer.bat.':'频道功能需要本地服务。请通过 start-youtube-viewer.bat 打开页面。',
+'Local file mode':'本地文件模式',
+'Open the page via start-youtube-viewer.bat':'请通过 start-youtube-viewer.bat 打开页面',
+'RTT {0}ms':'往返 {0} 毫秒',
+'Timed out after 9s':'9 秒后超时',
+'Server reachable via proxy':'服务可经代理访问 YouTube',
+'Server reachable directly':'服务可直连 YouTube',
+'Server cannot reach YouTube':'服务无法访问 YouTube',
+'Server check failed':'服务检测失败',
+'Connected to YouTube':'已连接 YouTube',
+'{0} - browser {1} - click to recheck':'{0} — 浏览器 {1} — 点击重新检测',
+'YouTube connection error':'YouTube 连接异常',
+'Browser cannot reach YouTube ({0}) - {1} - click to recheck':'浏览器无法访问 YouTube（{0}）— {1} — 点击重新检测',
+'Browser cannot reach YouTube ({0}) - {1}':'浏览器无法访问 YouTube（{0}）— {1}',
+'This page needs access to YouTube. Check your network connection, then try again.':'此页面需要访问 YouTube。请检查网络连接后重试。',
+'OK':'确定',
+'Cancel':'取消',
+'Close this tab, double-click start-youtube-viewer.bat, then open the address it prints (http://127.0.0.1:8765).':'关闭当前标签，双击 start-youtube-viewer.bat，再打开它显示的地址（http://127.0.0.1:8765）。',
+'Click once on the video area, then press F or the fullscreen button to try again.':'先点一下视频区域，再按 F 或点全屏按钮重试。',
+'Make sure a microphone is connected and not used by another app, then try again.':'确认麦克风已连接且未被其他程序占用，然后重试。',
+'Click the ✕ next to an older take to delete it, then record again.':'点旧录音旁边的 ✕ 删除它，再重新录。',
+'Close this tab and open the page through the start script in Chrome or Edge.':'关闭当前标签，在 Chrome 或 Edge 中通过启动脚本打开本页。',
+'Open this page in Chrome or Edge to use recording.':'请用 Chrome 或 Edge 打开本页才能录音。',
+'Click the lock or microphone icon in the address bar, allow microphone access, then reload the page.':'点地址栏的锁形或麦克风图标，允许麦克风访问，然后刷新页面。',
+'Play a video first and wait for the player to load, then try again.':'先播放一个视频，等播放器加载完成后再重试。',
+'The recording file may have been deleted or moved. Choose another take or record this sentence again.':'录音文件可能已被删除或移动。换一条录音，或重新录这句话。',
+'Paste a YouTube link on the left, or click a video in the playlist or a channel.':'在左侧粘贴 YouTube 链接，或从播放列表/频道里点一个视频。',
+'Select the transcript text with the mouse and copy it with Ctrl/Cmd+C.':'用鼠标选中字幕文字，按 Ctrl/Cmd+C 复制。',
+'This removes every video from the playlist. Favorites and channels are not affected.':'这会清空播放列表里的所有视频，收藏和频道不受影响。',
+'Recording volume settings':'录音音量设置',
+'Original video during compare':'对比时的原视频',
+'Your recording during compare':'对比时你的录音',
+'Your recording played alone':'单独播放你的录音',
+'Original video volume during compare':'对比时原视频的音量',
+'Your recording volume during compare':'对比时你的录音音量',
+'Your recording volume when played alone':'单独播放录音时的音量',
+'Speech starts early by':'语音提前开始',
+'Start audio this much before the caption time (auto captions lag the real speech)':'在原字幕时间前这么早开始播放声音（自动字幕比真实语音滞后）',
+'Reset to defaults':'恢复默认',
+'Retry connection':'重新检测连接'
+},
+'zh-TW':{
+'Local YouTube Viewer':'本機 YouTube 播放器',
+'Click to recheck the YouTube connection':'點擊重新檢測 YouTube 連線',
+'Checking connection...':'正在檢測連線...',
+'Interface language':'介面語言',
+'⛶ Fullscreen':'⛶ 全螢幕',
+'Fullscreen (hide browser UI)':'全螢幕（隱藏瀏覽器介面）',
+'⛶ Exit fullscreen':'⛶ 退出全螢幕',
+'Playlist':'播放清單',
+'Channels':'頻道',
+'Favorites':'收藏',
+'Favorites is empty':'收藏是空的',
+'Use the star button on any playlist or channel video to save it here':'點播放清單或頻道影片上的星標按鈕，即可收藏到這裡',
+'Save to favorites':'加入收藏',
+'Remove from favorites':'取消收藏',
+'One YouTube link or video ID per line':'每行一個 YouTube 連結或影片 ID',
+'Optional title: link | My title':'可選標題：連結 | 我的標題',
+'Add to list':'加入清單',
+'Clear list':'清空清單',
+'Supports watch?v=, youtu.be/, /shorts/, /embed/ and plain 11-character IDs.':'支援 watch?v=、youtu.be/、/shorts/、/embed/ 以及 11 位影片 ID。',
+'Skipped {0} line(s) that are not YouTube links or video IDs':'已略過 {0} 行非 YouTube 連結或影片 ID',
+'Only YouTube channel links, channel IDs or @handles are supported':'僅支援 YouTube 頻道連結、頻道 ID 或 @使用者名稱',
+'Playlist is empty':'播放清單是空的',
+'Paste links or add videos from a channel':'貼上連結或從頻道新增影片',
+'Remove':'移除',
+'Load and play: ':'載入並播放：',
+'Now playing: ':'現在播放：',
+'Video ':'影片 ',
+'Clear the entire playlist?':'清空整個播放清單？',
+'Search channel names, or paste a channel link / ID':'搜尋頻道名稱，或貼上頻道連結 / ID',
+'Search':'搜尋',
+'Searching':'搜尋中',
+'Load channel':'載入頻道',
+'Click a search result to save it and load its videos. Channel links, @handles and UC IDs all work.':'點擊搜尋結果即可儲存並載入其影片。頻道連結、@handle 和 UC ID 都支援。',
+'Search results - click a channel to load its videos':'搜尋結果 — 點擊頻道載入其影片',
+'My channels':'我的頻道',
+' (empty)':'（空）',
+'Videos (':'影片（',
+') - click a thumbnail to play, click + Add to list':'）— 點擊縮圖播放，點擊 + 加入清單',
+'▶ Play':'▶ 播放',
+'▶ Play sentence':'▶ 播放本句',
+'+ Add to list':'+ 加入清單',
+'In playlist':'已在清單',
+'Added':'已新增',
+'Loading channel videos...':'正在載入頻道影片...',
+'No videos found for this channel. It may be empty or YouTube may have changed its API.':'找不到該頻道的影片。可能是頻道為空，或 YouTube 改變了 API。',
+'Channel videos loaded. Click a thumbnail to play, or + to add to the playlist.':'頻道影片已載入。點擊縮圖播放，或點 + 加入清單。',
+'Load more videos':'載入更多影片',
+'Loading more videos...':'正在載入更多影片...',
+'Loaded {0} more videos.':'又載入了 {0} 部影片。',
+'Load failed: {0}':'載入失敗：{0}',
+'No channels found. Try the full name or a channel link.':'找不到頻道。試試完整名稱或頻道連結。',
+'Found {0} channels. Click one to load its videos.':'找到 {0} 個頻道。點擊一個載入其影片。',
+'Search failed: {0}':'搜尋失敗：{0}',
+'Load and play this video':'載入並播放此影片',
+'Video thumbnail':'影片縮圖',
+'Click to load the player':'點擊載入播放器',
+'Pick a video from the playlist or a channel to start':'從播放清單或頻道中選擇一個影片開始',
+'Previous':'上一個',
+'Play / pause':'播放 / 暫停',
+'Next':'下一個',
+'Shuffle the playlist':'隨機播放播放清單',
+'Repeat the playlist':'循環播放播放清單',
+'Sentence playback':'逐句播放',
+'📝 Sentence playback':'📝 逐句播放',
+'Caption language':'字幕語言',
+'Copy all':'複製全部',
+'Play sentence':'播放本句',
+'Playback speed':'播放速度',
+'Copied':'已複製',
+'Loading...':'載入中...',
+'No captions to display.':'沒有可顯示的字幕。',
+'Your takes (click Rec to compare, ✕ to delete):':'你的錄音（點 Rec 對比，點 ✕ 刪除）：',
+'▶ Play recording':'▶ 播放錄音',
+'Play only your latest recording of this sentence, without the original video':'只播放本句最近一次錄音，不播放原影片',
+'▶ Playing your recording only':'▶ 正在播放你的錄音（僅錄音）',
+'⏸ Pause recording':'⏸ 暫停錄音',
+'▶ Resume recording':'▶ 繼續錄音',
+'⏸ Recording paused':'⏸ 錄音已暫停，再點按鈕繼續播放',
+'▶ Compare':'▶ 對比',
+'Play your latest recording of this sentence (original + yours)':'播放本句最近一次錄音（原音 + 你的錄音）',
+'Sentence ended. Click Record to say it yourself, or Next to skip.':'本句播放完畢。點「錄音」跟讀，或點「下一句」跳過。',
+'Recording':'錄音',
+'Dictation':'聽寫',
+'Previous sentence':'上一句',
+'Next sentence':'下一句',
+'Jump to sentence number':'輸入句子編號跳轉到該句',
+'❚❚ Pause':'❚❚ 暫停',
+'Type what you hear, then check it against the original:':'輸入你聽到的內容，然後與原文對照：',
+'Listen and type the sentence here...':'在這裡聽寫句子…',
+'✓ Check answer':'✓ 核對答案',
+'◉ Show original':'◉ 顯示原文',
+'◉ Hide original':'◉ 隱藏原文',
+'✕ Clear':'✕ 清空',
+'Sentence ended. Type what you heard, then check.':'本句播放完畢。輸入你聽到的內容，然後核對。',
+'Original: ':'原文：',
+'Your input: ':'你的輸入：',
+'Missing: ':'漏掉的字：',
+'Check result: {0}% matched':'核對結果：匹配 {0}%',
+'■ Stop':'■ 停止',
+'● Record':'● 錄音',
+'Delete Rec{0}':'刪除第 {0} 條錄音',
+'Recording saved ({0} s). {1} take(s) saved for this sentence':'錄音已儲存（{0} 秒）。本句已存 {1} 條錄音。',
+'Play recording Rec{0}: original + your recording':'播放第 {0} 條錄音 Rec{0}：原音＋你的錄音',
+'Recording is unavailable here. Open the page via start-youtube-viewer.bat in Chrome or Edge.':'此處無法錄音。請在 Chrome 或 Edge 中透過 start-youtube-viewer.bat 開啟頁面。',
+'This browser does not support MediaRecorder. Use Chrome or Edge.':'此瀏覽器不支援錄音功能。請使用 Chrome 或 Edge。',
+'Microphone permission denied: {0}':'麥克風權限被拒絕：{0}',
+'Could not start recording: {0}':'無法開始錄音：{0}',
+'● Recording sentence {0}. Finish the whole sentence (to . ? or !), then click "■ Stop"':'● 正在錄製第 {0} 句。讀完整個句子（以 . ? 或 ! 結束），然後點擊「■ 停止」',
+'At most 10 takes can be saved for one sentence. Delete a take first.':'每個句子最多儲存 10 條錄音，請先刪除一條。',
+'Recording starts in {0}...':'{0} 秒後開始錄音…',
+'Recording cancelled':'已取消錄音',
+'Recording was empty and was not saved':'錄音為空，未儲存',
+'Saving recording...':'正在儲存錄音...',
+'Save failed: {0}':'儲存失敗：{0}',
+'Recording deleted':'錄音已刪除',
+'Recording file not found':'找不到錄音檔',
+'Player is not ready':'播放器尚未就緒',
+'Recording {0}':'錄音 {0}',
+'Could not load the recording: {0}':'無法載入錄音：{0}',
+'▶ Comparing: original (lowered volume) + your recording':'▶ 對比中：原音（已降低音量）+ 你的錄音',
+'This video has no captions':'此影片沒有字幕',
+' (auto)':'（自動）',
+'Fetch failed':'取得失敗',
+'Pick a video first':'請先選擇一個影片',
+'Copy failed: {0}':'複製失敗：{0}',
+'Fullscreen failed: {0}':'全螢幕失敗：{0}',
+'Playback via the official YouTube iframe · Channel data proxied by the local server · Data stays on this machine':'播放由 YouTube 官方 iframe 提供 · 頻道資料經本機服務代理 · 資料僅保存在本機',
+'Shortcuts: Space play/pause · ←/→ previous/next · C sentence playback · F fullscreen · Esc close':'快捷鍵：空白鍵 播放/暫停 · ←/→ 上一則/下一則 · C 逐句播放 · F 全螢幕 · Esc 關閉',
+'Channel features need the local server. Open the page via start-youtube-viewer.bat.':'頻道功能需要本機服務。請透過 start-youtube-viewer.bat 開啟頁面。',
+'Local file mode':'本機檔案模式',
+'Open the page via start-youtube-viewer.bat':'請透過 start-youtube-viewer.bat 開啟頁面',
+'RTT {0}ms':'往返 {0} 毫秒',
+'Timed out after 9s':'9 秒後逾時',
+'Server reachable via proxy':'服務可經代理存取 YouTube',
+'Server reachable directly':'服務可直連 YouTube',
+'Server cannot reach YouTube':'服務無法存取 YouTube',
+'Server check failed':'服務檢測失敗',
+'Connected to YouTube':'已連線 YouTube',
+'{0} - browser {1} - click to recheck':'{0} — 瀏覽器 {1} — 點擊重新檢測',
+'YouTube connection error':'YouTube 連線異常',
+'Browser cannot reach YouTube ({0}) - {1} - click to recheck':'瀏覽器無法存取 YouTube（{0}）— {1} — 點擊重新檢測',
+'Browser cannot reach YouTube ({0}) - {1}':'瀏覽器無法存取 YouTube（{0}）— {1}',
+'This page needs access to YouTube. Check your network connection, then try again.':'此頁面需要存取 YouTube。請檢查網路連線後再試。',
+'OK':'確定',
+'Cancel':'取消',
+'Close this tab, double-click start-youtube-viewer.bat, then open the address it prints (http://127.0.0.1:8765).':'關閉此分頁，雙擊 start-youtube-viewer.bat，再開啟它顯示的網址（http://127.0.0.1:8765）。',
+'Click once on the video area, then press F or the fullscreen button to try again.':'先點一下影片區域，再按 F 或點全螢幕按鈕重試。',
+'Make sure a microphone is connected and not used by another app, then try again.':'確認麥克風已連線且未被其他程式佔用，然後重試。',
+'Click the ✕ next to an older take to delete it, then record again.':'點舊錄音旁的 ✕ 刪除它，再重新錄。',
+'Close this tab and open the page through the start script in Chrome or Edge.':'關閉此分頁，在 Chrome 或 Edge 中透過啟動指令稿開啟本頁。',
+'Open this page in Chrome or Edge to use recording.':'請用 Chrome 或 Edge 開啟本頁才能錄音。',
+'Click the lock or microphone icon in the address bar, allow microphone access, then reload the page.':'點網址列的鎖頭或麥克風圖示，允許麥克風存取，然後重新整理頁面。',
+'Play a video first and wait for the player to load, then try again.':'先播放一個影片，等播放器載入完成後再重試。',
+'The recording file may have been deleted or moved. Choose another take or record this sentence again.':'錄音檔可能已被刪除或移動。換一條錄音，或重新錄這句話。',
+'Paste a YouTube link on the left, or click a video in the playlist or a channel.':'在左側貼上 YouTube 連結，或從播放清單/頻道裡點一個影片。',
+'Select the transcript text with the mouse and copy it with Ctrl/Cmd+C.':'用滑鼠選取字幕文字，按 Ctrl/Cmd+C 複製。',
+'This removes every video from the playlist. Favorites and channels are not affected.':'這會清空播放清單裡的所有影片，收藏與頻道不受影響。',
+'Recording volume settings':'錄音音量設定',
+'Original video during compare':'對比時的原影片',
+'Your recording during compare':'對比時你的錄音',
+'Your recording played alone':'單獨播放你的錄音',
+'Original video volume during compare':'對比時原影片的音量',
+'Your recording volume during compare':'對比時你的錄音音量',
+'Your recording volume when played alone':'單獨播放錄音時的音量',
+'Speech starts early by':'語音提前開始',
+'Start audio this much before the caption time (auto captions lag the real speech)':'在原字幕時間前這麼早開始播放聲音（自動字幕比真實語音落後）',
+'Reset to defaults':'恢復預設',
+'Retry connection':'重新偵測連線'
+}
+};
+let LANG='en';
+try{const _l=localStorage.getItem('yt-viewer-lang');if(_l&&I18N[_l])LANG=_l;}catch(e){}
+let lastHint=null, lastTrInfo=null;
+function t(s,...args){
+  let out=(LANG==='en'||!I18N[LANG]||I18N[LANG][s]===undefined)?s:I18N[LANG][s];
+  if(args.length)out=out.replace(/\{(\d+)\}/g,(m,i)=>(args[+i]===undefined?m:args[+i]));
+  return out;
+}
+function setHint(key,...args){lastHint={key,args};document.getElementById('chHint').textContent=t(key,...args);}
+let lastPlHint=null;
+function setPlHint(key,...args){
+  lastPlHint={key,args};
+  const el=document.getElementById('plHint');
+  if(el)el.textContent=t(key,...args);
+}
+function setTrInfo(key,...args){lastTrInfo={key,args};if(trInfo)trInfo.textContent=t(key,...args);}
+
+const LS_KEY='yt-local-viewer-v1';
+let playlist=[], current=-1, shuffle=false, loop=false, player=null, apiReady=false, apiLoading=false, pendingAutoplay=false;
+let channels=[], activeChannel=null, channelVideos=[], searchResults=null, chMore=false;
+let favorites=[];
+let recordings={};
+/* playback speed is a local playback preference (not shared state):
+   sharing it across tabs would overwrite the temporary 1x used during compare */
+const SPEEDS=[0.25,0.5,0.75,1,1.25,1.5,1.75,2];
+let playbackRate=1;
+try{const r=parseFloat(localStorage.getItem('yt-viewer-rate'));if(SPEEDS.includes(r))playbackRate=r;}catch(e){}
+/* recording playback volumes are local playback preferences (not shared state):
+   orig = YouTube volume during Compare (0-100), rec = your take during Compare (0-1),
+   solo = your take played alone (0-1), lead = how early (ms) to unmute before a
+   caption's timestamp (auto captions lag the real speech). Defaults: previous hardcoded
+   values, plus 300 ms of speech-lead compensation. */
+const VOL_KEY='yt-viewer-vol';
+const VOL_DEF={orig:70,rec:0.22,solo:0.9,lead:300};
+let volPref={...VOL_DEF};
+try{const v=JSON.parse(localStorage.getItem(VOL_KEY)||'{}');
+  const clamp=(x,lo,hi)=>Number.isFinite(x)?Math.min(hi,Math.max(lo,x)):null;
+  const o=clamp(v.orig,0,100), r=clamp(v.rec,0,1), s=clamp(v.solo,0,1), l=clamp(v.lead,0,800);
+  if(o!==null)volPref.orig=o; if(r!==null)volPref.rec=r; if(s!==null)volPref.solo=s;
+  if(l!==null)volPref.lead=l;
+}catch(e){}
+function saveVolPref(){try{localStorage.setItem(VOL_KEY,JSON.stringify(volPref));}catch(e){}}
+
+try{
+  const s=JSON.parse(localStorage.getItem(LS_KEY)||'{}');
+  playlist=Array.isArray(s.playlist)?s.playlist:[];
+  current=typeof s.current==='number'?s.current:-1;
+  shuffle=!!s.shuffle; loop=!!s.loop;
+  channels=Array.isArray(s.channels)?s.channels:[];
+  activeChannel=s.activeChannel||null;
+  favorites=Array.isArray(s.favorites)?s.favorites:[];
+  recordings=(s.recordings&&typeof s.recordings==='object')?s.recordings:{};
+}catch(e){}
+let _t=0;
+function stateObj(){return {playlist,current,shuffle,loop,channels,activeChannel,favorites,recordings,_t:Date.now()};}
+function save(){
+  const s=stateObj(); _t=s._t;
+  try{localStorage.setItem(LS_KEY,JSON.stringify(s));}catch(e){}
+  if(location.protocol!=='file:')fetch('/api/state',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(s)}).catch(()=>{});
+}
+function applyState(s){
+  if(!s||typeof s!=='object')return;
+  playlist=Array.isArray(s.playlist)?s.playlist:[];
+  current=typeof s.current==='number'?s.current:-1;
+  shuffle=!!s.shuffle; loop=!!s.loop;
+  channels=Array.isArray(s.channels)?s.channels:[];
+  activeChannel=s.activeChannel||null;
+  favorites=Array.isArray(s.favorites)?s.favorites:[];
+  recordings=(s.recordings&&typeof s.recordings==='object')?s.recordings:{};
+  ensureRecNumbers();  // keep take labels stable even if a stale shared state arrives
+  if(typeof s._t==='number')_t=s._t;
+}
+async function initState(){
+  if(location.protocol==='file:'){if(ensureRecNumbers())save();return;}
+  try{
+    const j=await api('/api/state');
+    if(j.state&&Object.keys(j.state).length)applyState(j.state);
+    if(ensureRecNumbers())save();  // one-time migration: label old takes, then persist
+    else if(!j.state||!Object.keys(j.state).length)save();
+  }catch(e){}
+}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function api(path){return fetch(path).then(r=>r.json().then(j=>{if(!r.ok||j.ok===false)throw new Error(j.error||('HTTP '+r.status));return j;}));}
+/* ---------- in-page message overlay (replaces blocking browser alerts) ---------- */
+const msgMask=document.getElementById('msgMask'), msgMaskText=document.getElementById('msgMaskText'), msgMaskHint=document.getElementById('msgMaskHint');
+const msgOk=document.getElementById('msgMaskOk'), msgCancel=document.getElementById('msgMaskCancel');
+/* each alert key maps to a short "what to do next" hint, shown under the message */
+const MSG_HINT={
+  'Channel features need the local server. Open the page via start-youtube-viewer.bat.':'Close this tab, double-click start-youtube-viewer.bat, then open the address it prints (http://127.0.0.1:8765).',
+  'Fullscreen failed: {0}':'Click once on the video area, then press F or the fullscreen button to try again.',
+  'Could not start recording: {0}':'Make sure a microphone is connected and not used by another app, then try again.',
+  'At most 10 takes can be saved for one sentence. Delete a take first.':'Click the ✕ next to an older take to delete it, then record again.',
+  'Recording is unavailable here. Open the page via start-youtube-viewer.bat in Chrome or Edge.':'Close this tab and open the page through the start script in Chrome or Edge.',
+  'This browser does not support MediaRecorder. Use Chrome or Edge.':'Open this page in Chrome or Edge to use recording.',
+  'Microphone permission denied: {0}':'Click the lock or microphone icon in the address bar, allow microphone access, then reload the page.',
+  'Player is not ready':'Play a video first and wait for the player to load, then try again.',
+  'Could not load the recording: {0}':'The recording file may have been deleted or moved. Choose another take or record this sentence again.',
+  'Pick a video first':'Paste a YouTube link on the left, or click a video in the playlist or a channel.',
+  'Copy failed: {0}':'Select the transcript text with the mouse and copy it with Ctrl/Cmd+C.',
+  'Clear the entire playlist?':'This removes every video from the playlist. Favorites and channels are not affected.'
+};
+let lastMsg=null, msgResolve=null;
+function renderMsg(){
+  if(!lastMsg||!msgMaskText)return;
+  msgMaskText.textContent=t(lastMsg.key,...lastMsg.args);
+  const hk=MSG_HINT[lastMsg.key];
+  msgMaskHint.textContent=hk?t(hk):'';
+  msgMaskHint.style.display=hk?'block':'none';
+}
+function openMsg(key,args,confirmMode){
+  lastMsg={key,args};renderMsg();
+  msgCancel.style.display=confirmMode?'inline-block':'none';
+  msgMask.classList.add('open');
+  msgOk.focus();
+}
+function showMsg(key,...args){openMsg(key,args,false);}
+/* replace blocking confirm(): resolves true on OK, false on Cancel/Esc/backdrop */
+function askMsg(key,...args){
+  return new Promise(resolve=>{
+    msgResolve=resolve;
+    openMsg(key,args,true);
+  });
+}
+function closeMsg(result){
+  if(!msgMask.classList.contains('open'))return;
+  msgMask.classList.remove('open');lastMsg=null;
+  const r=msgResolve;msgResolve=null;
+  if(r)r(result);
+}
+msgOk.onclick=()=>closeMsg(true);
+msgCancel.onclick=()=>closeMsg(false);
+msgMask.addEventListener('click',e=>{if(e.target===msgMask)closeMsg(false);});
+function needServer(){
+  if(location.protocol==='file:'){showMsg('Channel features need the local server. Open the page via start-youtube-viewer.bat.');return false;}
+  return true;
+}
+
+/* ---------- playlist ---------- */
+/* Only official YouTube domains are accepted. Other sites are rejected. */
+const YT_HOSTS=['youtube.com','www.youtube.com','m.youtube.com','music.youtube.com','youtu.be','www.youtu.be','youtube-nocookie.com','www.youtube-nocookie.com'];
+function isYtHost(h){
+  h=String(h||'').toLowerCase().replace(/^\./,'');
+  return YT_HOSTS.some(d=>h===d||h.endsWith('.'+d));
+}
+function parseYtUrl(raw){
+  let u;
+  try{
+    const s=/^https?:\/\//i.test(raw)?raw:('https://'+raw);
+    u=new URL(s);
+  }catch(e){return null;}
+  if(!isYtHost(u.hostname))return null;
+  return u;
+}
+function parseId(s){
+  s=String(s||'').trim();
+  if(/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
+  const u=parseYtUrl(s);
+  if(!u)return null;
+  let id=null;
+  if(/youtu\.be$/i.test(u.hostname)){
+    id=u.pathname.split('/').filter(Boolean)[0]||null;
+  }else if(u.pathname==='/watch'){
+    id=u.searchParams.get('v');
+  }else{
+    const m=u.pathname.match(/^\/(?:embed|shorts|v)\/([A-Za-z0-9_-]{11})/);
+    id=m?m[1]:null;
+  }
+  return id&&/^[A-Za-z0-9_-]{11}$/.test(id)?id:null;
+}
+function parseChannelInput(raw){
+  raw=String(raw||'').trim();
+  if(/^(UC[A-Za-z0-9_-]{22}|@[\w.-]+)$/.test(raw))return raw;
+  const u=parseYtUrl(raw);
+  return u?raw:null;
+}
+function render(){
+  const list=document.getElementById('list');
+  list.innerHTML='';
+  if(!playlist.length){
+    list.innerHTML='<div class="empty">'+t('Playlist is empty')+'<br>'+t('Paste links or add videos from a channel')+'</div>';
+  }else{
+    playlist.forEach((v,i)=>{
+      const el=document.createElement('div');
+      el.className='item'+(i===current?' active':'');
+      const faved=favorites.some(f=>f.id===v.id);
+      el.innerHTML='<img src="https://i.ytimg.com/vi/'+v.id+'/mqdefault.jpg" alt="">'+
+        '<div class="meta"><div class="title" title="'+esc(v.title)+'">'+esc(v.title)+'</div><div class="sub">'+(v.duration?v.duration+' · ':'')+v.id+'</div></div>'+
+        '<button class="fav'+(faved?' on':'')+'" title="'+t(faved?'Remove from favorites':'Save to favorites')+'">'+(faved?'★':'☆')+'</button>'+
+        '<button class="del" title="'+t('Remove')+'">✕</button>';
+      el.onclick=e=>{
+        if(e.target.classList.contains('del')){e.stopPropagation();playlist.splice(i,1);if(current>=playlist.length)current=playlist.length-1;save();render();}
+        else if(e.target.classList.contains('fav')){e.stopPropagation();toggleFavorite(v);}
+        else play(i);
+      };
+      list.appendChild(el);
+    });
+  }
+  const has=playlist.length>0;
+  const pwrap=document.getElementById('pwrap');
+  pwrap.style.display=has?'block':'none';
+  if(has&&current>=0){
+    const img=document.getElementById('thumbImg');
+    const src='https://i.ytimg.com/vi/'+playlist[current].id+'/hqdefault.jpg';
+    if(img.getAttribute('src')!==src)img.src=src;
+    document.getElementById('thumb').title=t('Load and play: ')+playlist[current].title;
+  }
+  document.getElementById('ph').style.display=has?'none':'flex';
+  document.getElementById('shuffleBtn').classList.toggle('active',shuffle);
+  document.getElementById('loopBtn').classList.toggle('active',loop);
+  const nowEl=document.getElementById('now');
+  nowEl.textContent=has&&current>=0?t('Now playing: ')+playlist[current].title:'';
+  nowEl.title=nowEl.textContent;
+}
+function createPlayer(id){
+  if(player){try{player.destroy();}catch(e){} player=null;}
+  document.getElementById('pwrap').classList.remove('ready');
+  player=new YT.Player('player',{
+    videoId:id,
+    playerVars:{playsinline:1,rel:0,modestbranding:1,origin:location.origin},
+    events:{
+      onReady:()=>{
+        try{
+          const f=player.getIframe();
+          if(f){f.referrerPolicy='strict-origin-when-cross-origin';f.setAttribute('referrerpolicy','strict-origin-when-cross-origin');}
+        }catch(e){}
+        document.getElementById('pwrap').classList.add('ready');
+        try{player.setPlaybackRate(playbackRate);}catch(e){} // YouTube resets the rate on a new player
+        if(pendingAutoplay){pendingAutoplay=false;try{player.playVideo();}catch(e){}}
+      },
+      onStateChange:e=>{
+        if(e.data===YT.PlayerState.ENDED) next();
+        if(e.data===YT.PlayerState.PLAYING){document.getElementById('playBtn').textContent='⏸';onPlayingStart();}
+        if(e.data===YT.PlayerState.PAUSED) document.getElementById('playBtn').textContent='▶';
+      }
+    }
+  });
+}
+/* The iframe API script (about 500 KB) is loaded only on the first explicit play action. */
+function ensurePlayer(id,autoplay){
+  if(!id)return;
+  if(autoplay)pendingAutoplay=true;
+  if(!apiReady){
+    if(!apiLoading){
+      apiLoading=true;
+      const tag=document.createElement('script');
+      tag.src='https://www.youtube.com/iframe_api';
+      tag.onerror=()=>{apiLoading=false;};
+      document.head.appendChild(tag);
+    }
+    return;
+  }
+  if(!player){createPlayer(id);return;}
+  let same=false;
+  try{same=player.getVideoData&&player.getVideoData().video_id===id;}catch(e){}
+  if(same){if(autoplay)player.playVideo();}
+  else{
+    player.loadVideoById(id);
+    // loadVideoById resets playback rate to 1x; reapply after it settles
+    setTimeout(()=>{if(player&&apiReady){try{player.setPlaybackRate(playbackRate);}catch(e){}}},300);
+  }
+}
+function play(i){
+  if(!playlist.length)return;
+  stopCompare();
+  stopDictPlayback();
+  stopShadowPlayback();
+  cancelCountdown();
+  if(recTarget!==null){if(mediaRec&&mediaRec.state!=='inactive'){try{mediaRec.onstop=null;}catch(e){}mediaRec.stop();}recTarget=null;}
+  current=(i+playlist.length)%playlist.length;
+  ensurePlayer(playlist[current].id,true);
+  if(trOpen&&trVid!==playlist[current].id)loadCaptions(playlist[current].id);
+  save();render();
+}
+function next(){if(!playlist.length)return;if(shuffle&&playlist.length>1){let n;do{n=Math.floor(Math.random()*playlist.length);}while(n===current);play(n);}else if(current<playlist.length-1)play(current+1);else if(loop)play(0);}
+function prev(){if(!playlist.length)return;if(current>0)play(current-1);else if(loop)play(playlist.length-1);}
+
+document.getElementById('addBtn').onclick=()=>{
+  const lines=document.getElementById('input').value.split('\n').map(l=>l.trim()).filter(Boolean);
+  let added=0, rejected=0;
+  lines.forEach(line=>{
+    const p=line.split('|'),id=parseId(p[0]);
+    if(id){playlist.push({id,title:(p[1]||'').trim()||(t('Video ')+id.slice(0,8))});added++;}
+    else rejected++;
+  });
+  document.getElementById('input').value='';
+  if(added&&current<0)current=0;
+  if(rejected)setPlHint('Skipped {0} line(s) that are not YouTube links or video IDs',rejected);
+  else if(added)setPlHint('Supports watch?v=, youtu.be/, /shorts/, /embed/ and plain 11-character IDs.');
+  save();render();
+};
+document.getElementById('clearBtn').onclick=async()=>{
+  if(!playlist.length||!await askMsg('Clear the entire playlist?'))return;
+  playlist=[];current=-1;
+  if(player){try{player.destroy();}catch(e){}player=null;}
+  document.getElementById('pwrap').classList.remove('ready');
+  save();render();
+};
+document.getElementById('prevBtn').onclick=prev;
+document.getElementById('nextBtn').onclick=next;
+document.getElementById('thumb').onclick=()=>{if(current>=0)ensurePlayer(playlist[current].id,true);};
+document.getElementById('playBtn').onclick=()=>{
+  if(!playlist.length||current<0)return;
+  if(!player){ensurePlayer(playlist[current].id,true);return;}
+  if(player.getPlayerState()===YT.PlayerState.PLAYING){player.pauseVideo();return;}
+  player.playVideo();
+};
+document.getElementById('shuffleBtn').onclick=()=>{shuffle=!shuffle;save();render();};
+document.getElementById('loopBtn').onclick=()=>{loop=!loop;save();render();};
+/* playback speed --------------------------------------------------------- */
+const rateSel=document.getElementById('rateSel');
+rateSel.value=String(playbackRate);
+function applyRate(r,persist){
+  if(!SPEEDS.includes(r))return;
+  playbackRate=r;
+  rateSel.value=String(r);
+  if(player&&apiReady){try{player.setPlaybackRate(r);}catch(e){}}
+  if(persist){try{localStorage.setItem('yt-viewer-rate',String(r));}catch(e){}}
+}
+rateSel.onchange=()=>applyRate(parseFloat(rateSel.value),true);
+const fsBtn=document.getElementById('fsBtn');
+fsBtn.onclick=async()=>{
+  try{
+    if(!document.fullscreenElement) await document.documentElement.requestFullscreen();
+    else await document.exitFullscreen();
+  }catch(e){showMsg('Fullscreen failed: {0}',e.message);}
+};
+document.addEventListener('fullscreenchange',()=>{
+  const on=!!document.fullscreenElement;
+  fsBtn.textContent=on?t('⛶ Exit fullscreen'):t('⛶ Fullscreen');
+  fsBtn.classList.toggle('active',on);
+});
+document.getElementById('input').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();document.getElementById('addBtn').click();}});
+
+/* ---------- channel ---------- */
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===t));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+t.dataset.panel));
+});
+
+function chAvatar(c){return c.thumb||'https://ui-avatars.com/api/?name='+encodeURIComponent((c.name||'?').slice(0,1))+'&background=333&color=fff&size=68';}
+
+function renderChannels(){
+  const box=document.getElementById('chList');
+  let html='';
+  if(searchResults){
+    html+='<div style="padding:8px 10px;font-size:11px;color:var(--muted)">'+t('Search results - click a channel to load its videos')+'</div>';
+    searchResults.forEach(c=>{
+      html+='<div class="chan" data-search="'+esc(c.id)+'"><img src="'+esc(chAvatar(c))+'" alt=""><div class="nm">'+esc(c.name)+(c.subs?' · '+esc(c.subs):'')+'</div></div>';
+    });
+  }
+  html+='<div style="padding:12px 10px 6px;font-size:11px;color:var(--muted);border-top:1px solid var(--border)">'+t('My channels')+(channels.length?'':t(' (empty)'))+'</div>';
+  channels.forEach(c=>{
+    html+='<div class="chan'+(activeChannel===c.id?' active':'')+'" data-ch="'+esc(c.id)+'"><img src="'+esc(chAvatar(c))+'" alt=""><div class="nm">'+esc(c.name)+'</div><button class="rm" data-rm="'+esc(c.id)+'" title="'+t('Remove')+'">✕</button></div>';
+  });
+  if(activeChannel&&channelVideos.length){
+    html+='<div style="padding:14px 10px 6px;font-size:11px;color:var(--muted);border-top:1px solid var(--border)">'+t('Videos (')+channelVideos.length+t(') - click a thumbnail to play, click + Add to list')+'</div>';
+    channelVideos.forEach((v,i)=>{
+      const faved=favorites.some(f=>f.id===v.id);
+      html+='<div class="vid"><img src="'+esc(v.thumb||('https://i.ytimg.com/vi/'+v.id+'/mqdefault.jpg'))+'" alt="" data-play="'+i+'">'+
+        '<div class="meta"><div class="t" data-play="'+i+'" title="'+esc(v.title)+'">'+esc(v.title)+'</div><div class="d">'+(v.duration?esc(v.duration)+' · ':'')+v.id+'</div>'+
+        '<div class="acts"><button class="primary" data-play="'+i+'">'+t('▶ Play')+'</button><button data-add="'+i+'">'+t('+ Add to list')+'</button><button class="fav'+(faved?' on':'')+'" data-fav="'+i+'" title="'+t(faved?'Remove from favorites':'Save to favorites')+'">'+(faved?'★':'☆')+'</button></div></div></div>';
+    });
+    if(chMore)html+='<button class="load-more" id="chMoreBtn">'+t('Load more videos')+'</button>';
+  }
+  box.innerHTML=html;
+  const moreBtn=document.getElementById('chMoreBtn');if(moreBtn)moreBtn.onclick=loadMoreChannel;
+  box.querySelectorAll('[data-search]').forEach(el=>el.onclick=()=>selectChannel(el.dataset.search,searchResults.find(c=>c.id===el.dataset.search)));
+  box.querySelectorAll('[data-ch]').forEach(el=>el.onclick=e=>{
+    if(e.target.dataset.rm)return;
+    selectChannel(el.dataset.ch,channels.find(c=>c.id===el.dataset.ch));
+  });
+  box.querySelectorAll('[data-rm]').forEach(el=>el.onclick=e=>{
+    e.stopPropagation();channels=channels.filter(c=>c.id!==el.dataset.rm);
+    if(activeChannel===el.dataset.rm){activeChannel=null;channelVideos=[];}
+    save();renderChannels();
+  });
+  box.querySelectorAll('[data-play]').forEach(el=>el.onclick=()=>{
+    const v=channelVideos[+el.dataset.play];
+    const idx=playlist.findIndex(p=>p.id===v.id);
+    if(idx>=0)play(idx);
+    else{playlist.push({id:v.id,title:v.title,duration:v.duration});play(playlist.length-1);}
+  });
+  box.querySelectorAll('[data-add]').forEach(el=>el.onclick=()=>{
+    const v=channelVideos[+el.dataset.add];
+    if(playlist.some(p=>p.id===v.id)){el.textContent=t('In playlist');el.disabled=true;return;}
+    playlist.push({id:v.id,title:v.title,duration:v.duration});save();render();el.textContent=t('Added');el.disabled=true;
+  });
+  box.querySelectorAll('[data-fav]').forEach(el=>el.onclick=e=>{
+    e.stopPropagation();toggleFavorite(channelVideos[+el.dataset.fav]);
+  });
+}
+
+/* ---------- favorites ---------- */
+function toggleFavorite(v){
+  if(!v||!v.id)return;
+  const i=favorites.findIndex(f=>f.id===v.id);
+  if(i>=0)favorites.splice(i,1);
+  else favorites.push({id:v.id,title:v.title||(t('Video ')+v.id.slice(0,8)),duration:v.duration||''});
+  save();render();renderChannels();renderFavorites();
+}
+function renderFavorites(){
+  const box=document.getElementById('favList');
+  if(!box)return;
+  box.innerHTML='';
+  if(!favorites.length){
+    box.innerHTML='<div class="empty">'+t('Favorites is empty')+'<br>'+t('Use the star button on any playlist or channel video to save it here')+'</div>';
+    return;
+  }
+  favorites.forEach((v,i)=>{
+    const el=document.createElement('div');
+    el.className='item';
+    el.innerHTML='<img src="https://i.ytimg.com/vi/'+v.id+'/mqdefault.jpg" alt="">'+
+      '<div class="meta"><div class="title" title="'+esc(v.title)+'">'+esc(v.title)+'</div><div class="sub">'+(v.duration?v.duration+' · ':'')+v.id+'</div>'+
+      '<div class="acts"><button data-fplay="'+i+'">'+t('▶ Play')+'</button><button data-fadd="'+i+'">'+t('+ Add to list')+'</button></div></div>'+
+      '<button class="fav on" title="'+t('Remove from favorites')+'">★</button>';
+    el.querySelector('img').onclick=()=>playFavorite(i);
+    el.querySelector('[data-fplay]').onclick=()=>playFavorite(i);
+    el.querySelector('[data-fadd]').onclick=()=>{
+      if(playlist.some(p=>p.id===v.id))return;
+      playlist.push({id:v.id,title:v.title,duration:v.duration});save();render();
+    };
+    el.querySelector('.fav').onclick=()=>toggleFavorite(v);
+    box.appendChild(el);
+  });
+}
+function playFavorite(i){
+  const v=favorites[i];if(!v)return;
+  const idx=playlist.findIndex(p=>p.id===v.id);
+  if(idx>=0)play(idx);
+  else{playlist.push({id:v.id,title:v.title,duration:v.duration});play(playlist.length-1);}
+}
+
+async function selectChannel(id,info){
+  if(!needServer())return;
+  activeChannel=id;channelVideos=[];searchResults=null;chMore=false;
+  if(info&&!channels.some(c=>c.id===id))channels.push({id,name:info.name||id,thumb:info.thumb});
+  save();renderChannels();
+  const loadBtn=document.getElementById('chLoadBtn');
+  if(loadBtn){loadBtn.disabled=true;loadBtn.classList.add('busy');loadBtn.textContent=t('Loading...');}
+  setHint('Loading channel videos...');
+  try{
+    const j=await api('/api/videos?id='+encodeURIComponent(id)+'&pages=2');
+    channelVideos=j.videos||[];chMore=!!j.more;
+    if(!channelVideos.length){setHint('No videos found for this channel. It may be empty or YouTube may have changed its API.');}
+    else setHint('Channel videos loaded. Click a thumbnail to play, or + to add to the playlist.');
+  }catch(e){
+    setHint('Load failed: {0}',e.message);
+  }
+  if(loadBtn){loadBtn.disabled=false;loadBtn.classList.remove('busy');loadBtn.textContent=t('Load channel');}
+  renderChannels();
+}
+
+async function loadMoreChannel(){
+  if(!activeChannel||!chMore)return;
+  const moreBtn=document.getElementById('chMoreBtn');
+  if(moreBtn){moreBtn.disabled=true;moreBtn.classList.add('busy');moreBtn.textContent=t('Loading...');}
+  setHint('Loading more videos...');
+  try{
+    const j=await api('/api/videos?id='+encodeURIComponent(activeChannel)+'&pages=3&more=1');
+    const seen=new Set(channelVideos.map(v=>v.id));
+    let added=0;
+    (j.videos||[]).forEach(v=>{if(!seen.has(v.id)){seen.add(v.id);channelVideos.push(v);added++;}});
+    chMore=!!j.more;
+    setHint('Loaded {0} more videos.',added);
+  }catch(e){
+    setHint('Load failed: {0}',e.message);
+  }
+  renderChannels();
+}
+
+document.getElementById('chSearchBtn').onclick=async()=>{
+  if(!needServer())return;
+  const q=document.getElementById('chSearch').value.trim();
+  if(!q)return;
+  const btn=document.getElementById('chSearchBtn');btn.disabled=true;btn.classList.add('busy');btn.textContent=t('Searching');
+  try{
+    const j=await api('/api/search?q='+encodeURIComponent(q));
+    searchResults=j.channels||[];
+    if(!searchResults.length)setHint('No channels found. Try the full name or a channel link.');
+    else setHint('Found {0} channels. Click one to load its videos.',searchResults.length);
+  }catch(e){setHint('Search failed: {0}',e.message);}
+  btn.disabled=false;btn.classList.remove('busy');btn.textContent=t('Search');
+  renderChannels();
+};
+document.getElementById('chLoadBtn').onclick=()=>{
+  const raw=document.getElementById('chSearch').value.trim();
+  if(!raw)return;
+  const valid=parseChannelInput(raw);
+  if(!valid){setHint('Only YouTube channel links, channel IDs or @handles are supported');return;}
+  const m=valid.match(/(UC[A-Za-z0-9_-]{22})/);
+  const id=m?m[1]:valid;
+  selectChannel(id,{name:id});
+};
+document.getElementById('chSearch').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('chSearchBtn').click();});
+
+/* ---------- recording (per-sentence shadowing) ---------- */
+let mediaStream=null, mediaRec=null, recChunks=[], recTarget=null, recStartTs=0;
+let recPending=-1, recCount=0, recCountTimer=null;
+let cmpAudio=null, cmpPending=null, cmpTimer=null, cmpStarted=false, origVolume=null, origRate=null;
+let soloAudio=null, soloOnEnd=null, soloRecId=null;  // recording played on its own (no original video)
+/* solo playback volume comes from volPref.solo (local setting) */
+const audioCache={}; // recId -> HTMLAudioElement (blob url)
+const audioLead={};  // recId -> seconds of leading silence to skip so speech starts on time
+let leadCtx=null;    // shared AudioContext for lead-silence detection
+
+/* Find the leading silence in a recording (reaction time before the user starts
+   speaking). Shadowing starts recording after a 3s countdown, so most takes begin
+   with 0.5-1.2s of silence — playing from 0 made the take lag the original. Decode
+   the samples and return the first point where speech energy begins (minus a tiny
+   pre-roll so no onset is clipped). Falls back to 0 if decoding is unavailable. */
+async function detectLeadSeconds(blob){
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return 0;
+    if(!leadCtx)leadCtx=new AC();
+    const buf=await blob.arrayBuffer();
+    const audio=await leadCtx.decodeAudioData(buf);
+    const ch=audio.getChannelData(0), sr=audio.sampleRate;
+    let peak=0;
+    for(let i=0;i<ch.length;i++){const v=Math.abs(ch[i]);if(v>peak)peak=v;}
+    if(peak<=0)return 0;
+    const thr=Math.max(peak*0.06,0.004);
+    const win=Math.max(1,Math.floor(sr*0.02)); // 20 ms RMS window
+    for(let i=0;i+win<=ch.length;i+=win){
+      let sum=0;
+      for(let k=i;k<i+win;k++)sum+=ch[k]*ch[k];
+      if(Math.sqrt(sum/win)>thr)return Math.max(0,i/sr-0.02);
+    }
+    return 0;
+  }catch(e){return 0;}
+}
+
+function recKey(vid,lang,t){return vid+'|'+lang+'|'+t.toFixed(2);}
+function recIdOf(k){return hashId(k);}
+function hashId(str){
+  let h=2166136261;
+  for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}
+  return (h>>>0).toString(36);
+}
+function trLang(){return trLangSel.value||'default';}
+
+/* Give every take a stable per-sentence number so deleting one never renumbers
+   the others. Old takes that have no `no` yet are migrated once (by record time). */
+function ensureRecNumbers(){
+  const groups={};
+  Object.entries(recordings).forEach(([id,r])=>{
+    if(!r||typeof r!=='object')return;
+    const k=recKey(r.vid||'',r.lang||'',r.t||0);
+    (groups[k]=groups[k]||[]).push([id,r]);
+  });
+  let changed=false;
+  Object.values(groups).forEach(arr=>{
+    arr.sort((a,b)=>((a[1].ts||0)-(b[1].ts||0)));
+    let max=0;
+    arr.forEach(([,r])=>{if(typeof r.no==='number')max=Math.max(max,r.no);});
+    arr.forEach(([,r])=>{if(typeof r.no!=='number'){r.no=++max;changed=true;}});
+  });
+  return changed;
+}
+
+function recTakes(c){
+  const lang=trLang();
+  return Object.entries(recordings)
+    .filter(([id,r])=>r&&r.vid===trVid&&r.lang===lang&&Math.abs((r.t||0)-c.t)<0.015)
+    .sort((a,b)=>((a[1].ts||0)-(b[1].ts||0)));
+}
+
+function cancelCountdown(){
+  if(recCountTimer){clearInterval(recCountTimer);recCountTimer=null;}
+  recPending=-1;recCount=0;
+}
+
+function beginRecording(i){
+  if(!trSentences[i])return;
+  recTarget=i;recChunks=[];
+  const mime=['audio/webm;codecs=opus','audio/webm','audio/mp4'].find(m=>MediaRecorder.isTypeSupported(m))||'';
+  try{
+    mediaRec=new MediaRecorder(mediaStream,mime?{mimeType:mime}:undefined);
+  }catch(e){showMsg('Could not start recording: {0}',e.message);recTarget=null;return;}
+  mediaRec.ondataavailable=e=>{if(e.data&&e.data.size)recChunks.push(e.data);};
+  mediaRec.onstop=()=>saveRecording(i);
+  try{mediaRec.start();}catch(e){showMsg('Could not start recording: {0}',e.message);recTarget=null;return;}
+  recStartTs=Date.now();
+  renderShadow();
+  setTrInfo('● Recording sentence {0}. Finish the whole sentence (to . ? or !), then click "■ Stop"',i+1);
+}
+
+async function startRecord(i){
+  if(recPending===i)return;
+  if(recTakes(trSentences[i]).length>=10){
+    showMsg('At most 10 takes can be saved for one sentence. Delete a take first.');return;
+  }
+  cancelCountdown();
+  if(recTarget!==null){stopRecord();}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    showMsg('Recording is unavailable here. Open the page via start-youtube-viewer.bat in Chrome or Edge.');return;
+  }
+  if(!window.MediaRecorder){showMsg('This browser does not support MediaRecorder. Use Chrome or Edge.');return;}
+  try{
+    if(!mediaStream||!mediaStream.active){
+      mediaStream=await navigator.mediaDevices.getUserMedia({audio:true});
+    }
+  }catch(e){showMsg('Microphone permission denied: {0}',e.message);return;}
+  if(player&&player.pauseVideo)player.pauseVideo();
+  recPending=i;recCount=3;
+  renderShadow();
+  setTrInfo('Recording starts in {0}...',recCount);
+  recCountTimer=setInterval(()=>{
+    recCount--;
+    if(recCount>0){
+      renderShadow();
+      setTrInfo('Recording starts in {0}...',recCount);
+      return;
+    }
+    if(recCountTimer){clearInterval(recCountTimer);recCountTimer=null;}
+    recPending=-1;
+    beginRecording(i);
+  },1000);
+}
+
+function stopRecord(){
+  if(recPending>=0){
+    cancelCountdown();
+    renderShadow();
+    setTrInfo('Recording cancelled');
+    return;
+  }
+  if(mediaRec&&mediaRec.state!=='inactive'){
+    try{mediaRec.stop();}catch(e){}
+  }
+}
+
+async function saveRecording(i){
+  const c=trSentences[i];
+  const lang=trLang();
+  const key=recKey(trVid,lang,c.t);
+  // unique id per take: re-recording the same sentence must not overwrite the previous take
+  const id=recIdOf(key+'#'+Date.now());
+  // stable label: next number for this sentence, never reusing a deleted take's number
+  ensureRecNumbers();
+  const no=recTakes(c).reduce((m,[,r])=>Math.max(m,(typeof r.no==='number'?r.no:0)),0)+1;
+  const dur=(Date.now()-recStartTs)/1000;
+  recTarget=null;
+  renderShadow();
+  if(!recChunks.length){setTrInfo('Recording was empty and was not saved');return;}
+  const blob=new Blob(recChunks,{type:mediaRec.mimeType||'audio/webm'});
+  const dataUrl=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(blob);});
+  setTrInfo('Saving recording...');
+  try{
+    const r=await fetch('/api/recording',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({id,data:dataUrl})});
+    const j=await r.json();
+    if(!r.ok||j.ok===false)throw new Error(j.error||('HTTP '+r.status));
+    recordings[id]={vid:trVid,lang,t:c.t,d:c.d,text:c.text,dur:Math.round(dur*10)/10,ts:Date.now(),no};
+    delete audioCache[id];
+    save();
+    renderShadow();
+    setTrInfo('Recording saved ({0} s). {1} take(s) saved for this sentence',Math.round(dur*10)/10,recTakes(c).length);
+    // stay on this sentence after saving; the user advances manually with Next
+  }catch(e){setTrInfo('Save failed: {0}',e.message);}
+}
+
+async function deleteRecording(id){
+  try{await fetch('/api/recording?id='+encodeURIComponent(id),{method:'DELETE'});}catch(e){}
+  delete recordings[id];delete audioCache[id];
+  save();renderShadow();
+  setTrInfo('Recording deleted');
+}
+
+async function getAudio(id){
+  if(audioCache[id])return audioCache[id];
+  const r=await fetch('/api/recording?id='+encodeURIComponent(id));
+  if(!r.ok)throw new Error(t('Recording file not found'));
+  const blob=await r.blob();
+  const a=new Audio(URL.createObjectURL(blob));
+  audioCache[id]=a;
+  // detect leading silence once and cache it: skip it on compare so the first
+  // spoken word lines up with the original's first word (not the reaction gap)
+  try{audioLead[id]=await detectLeadSeconds(blob);}catch(e){audioLead[id]=0;}
+  return a;
+}
+
+/* the single "Play recording" button doubles as pause/resume, like the main player.
+   Keep its label in data-i18n so switching language re-renders the current state. */
+function setSoloBtn(key){
+  const b=document.getElementById('shRecPlay');
+  if(!b)return;
+  b.setAttribute('data-i18n',key);
+  b.textContent=t(key);
+}
+function stopSoloRecording(){
+  if(soloAudio){
+    try{soloAudio.onended=null;soloAudio.pause();soloAudio.currentTime=0;}catch(e){}
+    soloAudio=null;
+  }
+  soloRecId=null;
+  if(soloOnEnd){try{soloOnEnd();}catch(e){}soloOnEnd=null;}
+  setSoloBtn('▶ Play recording');
+}
+/* play only the user's latest take — no YouTube original, no video clock involvement.
+   Repeated clicks on the same take toggle pause/resume instead of restarting. */
+function toggleSoloRecording(id){
+  if(soloAudio&&soloRecId===id){
+    if(!soloAudio.paused){                       // playing -> pause, keep position
+      try{soloAudio.pause();}catch(e){}
+      setSoloBtn('▶ Resume recording');
+      setTrInfo('⏸ Recording paused');
+      return;
+    }
+    const pr=soloAudio.play();                   // paused -> resume from where we stopped
+    if(pr&&pr.catch)pr.catch(()=>{});
+    document.getElementById('shRecPlay').classList.add('doing');
+    setSoloBtn('⏸ Pause recording');
+    setTrInfo('▶ Playing your recording only');
+    return;
+  }
+  playRecordingOnly(id);
+}
+async function playRecordingOnly(id){
+  if(!recordings[id])return;
+  stopSoloRecording();
+  stopCompare();
+  stopShadowPlayback();
+  /* Park the video on this sentence (same anchor Compare uses: the first spoken
+     word) but keep it paused — the picture and subtitle line up, while only the
+     recording makes sound. No lead-in/playback here: we don't want the original. */
+  const rec=recordings[id];
+  if(player&&apiReady){
+    const sc=trSentences.find(c=>Math.abs(c.t-rec.t)<0.015);
+    const at=Math.max(0,voiceStartOf(sc||{t:rec.t,d:rec.d,text:''}));
+    try{player.pauseVideo();}catch(e){}
+    try{player.seekTo(at,true);}catch(e){}
+  }
+  let a;
+  try{a=await getAudio(id);}catch(e){showMsg('Could not load the recording: {0}',e.message);return;}
+  soloAudio=a;
+  soloRecId=id;
+  try{a.volume=volPref.solo;}catch(e){}
+  const skipLead=audioLead[id]||0;
+  try{a.currentTime=skipLead;}catch(e){}
+  const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{});
+  const btn=document.getElementById('shRecPlay');
+  btn.classList.add('doing');
+  soloOnEnd=()=>btn.classList.remove('doing');
+  a.onended=()=>{if(soloAudio===a)stopSoloRecording();};
+  setSoloBtn('⏸ Pause recording');
+  setTrInfo('▶ Playing your recording only');
+}
+function stopCompare(){
+  stopSoloRecording();
+  if(cmpTimer){clearInterval(cmpTimer);cmpTimer=null;}
+  cmpPending=null;
+  cmpStarted=false;
+  if(cmpAudio){try{cmpAudio.pause();cmpAudio.currentTime=0;}catch(e){}cmpAudio=null;}
+  if(origVolume!==null&&player&&player.setVolume){try{player.setVolume(origVolume);}catch(e){}origVolume=null;}
+  /* restore the user's speed after compare forced 1x (original + recording share one timeline) */
+  if(origRate!==null&&player&&player.setPlaybackRate){try{player.setPlaybackRate(origRate);}catch(e){}origRate=null;}
+  document.getElementById('playBtn').textContent=(player&&player.getPlayerState&&player.getPlayerState()===1)?'⏸':'▶';
+}
+
+async function playCompare(id){
+  const rec=recordings[id];
+  if(!rec||!player||!apiReady){showMsg('Player is not ready');return;}
+  if(!playlist.some(v=>v.id===rec.vid)){
+    playlist.push({id:rec.vid,title:t('Recording {0}',rec.vid.slice(0,8))});
+    current=playlist.length-1;save();render();
+  }
+  stopCompare();
+  // Compare must own the playhead alone: a running shadow/dictation timer would
+  // restore volume or pause the video mid-compare (its stopAt/unmuteAt still point
+  // at the old sentence). Stop both before starting.
+  stopShadowPlayback();
+  stopDictPlayback();
+  /* balance the two tracks: keep the original clearly audible as the reference
+     bed, with your take sitting under it so neither voice masks the other. */
+  const ORIG_VOL=volPref.orig;   // YouTube original during compare, 0-100 (0 while lead-in buffers)
+  const REC_VOL=volPref.rec;     // your recording (HTMLAudioElement.volume, 0-1)
+  let a;
+  try{a=await getAudio(id);}catch(e){showMsg('Could not load the recording: {0}',e.message);return;}
+  cmpAudio=a;
+  try{a.volume=REC_VOL;}catch(e){}
+  // Same guard as shadow/dictation: a player still muted from a previous lead-in
+  // reports getVolume()===0; remember that and stopCompare() would restore silence.
+  origVolume=safeShadowVol();
+  /* compare must run at 1x: your recording was made at natural speed, so a slowed
+     original would drift out of sync. The user's speed is restored in stopCompare(). */
+  try{origRate=player.getPlaybackRate?player.getPlaybackRate():playbackRate;}catch(e){origRate=playbackRate;}
+  try{if(player.setPlaybackRate)player.setPlaybackRate(1);}catch(e){}
+  cmpPending={id,t:rec.t,d:rec.d,dur:rec.dur};
+  cmpStarted=false;
+  if(player.getPlayerState&&player.getPlayerState()===1)player.pauseVideo();
+  // align the take with the first SPOKEN word, not the raw cue start: a sentence may
+  // open with [laughter]/[music]/>> that the speaker never reads aloud.
+  const sc=trSentences.find(c=>Math.abs(c.t-rec.t)<0.015);
+  const voiceStart=voiceStartOf(sc||{t:rec.t,d:rec.d,text:''});
+  /* Muted lead-in, same trick as dictation/shadow: seek a little before the cue and
+     keep the video silent until playback actually reaches voiceStart. YouTube snaps
+     seekTo to a keyframe and buffers, so the PLAYING event alone is too early. Use the
+     video clock as the single source of truth: at voiceStart, restore the lowered
+     volume and start the take together, so both voices begin on the first word. */
+  const lead=Math.min(0.7,voiceStart), startAt=Math.max(0,voiceStart-lead);
+  try{player.setVolume(lead>0?0:ORIG_VOL);}catch(e){}
+  player.seekTo(startAt,true);
+  player.playVideo();
+  // pause as soon as the original sentence finishes, even if the take is longer
+  let sentenceDur=rec.d||0;
+  if(sc&&sc.d>0)sentenceDur=sc.d;
+  const stopAt=rec.t+(sentenceDur>0?sentenceDur:(rec.dur||0));
+  // skip the recorded reaction gap so your speech (not silence) starts at voiceStart
+  const skipLead=audioLead[id]||0;
+  const cmpStartWall=Date.now();
+  let cmpClockMoved=false, cmpLastT=null;
+  const startTake=()=>{
+    if(cmpStarted||!cmpPending)return;
+    cmpStarted=true;
+    try{player.setVolume(ORIG_VOL);}catch(e){}
+    try{a.volume=REC_VOL;a.currentTime=skipLead;const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{});}catch(e){}
+    setTrInfo('▶ Comparing: original (lowered volume) + your recording');
+  };
+  cmpTimer=setInterval(()=>{
+    if(!cmpPending){if(cmpTimer){clearInterval(cmpTimer);cmpTimer=null;}return;}
+    let t=0;try{t=player.getCurrentTime?player.getCurrentTime():0;}catch(e){}
+    if(cmpLastT!==null&&Math.abs(t-cmpLastT)>0.01)cmpClockMoved=true; // video clock actually advanced
+    cmpLastT=t;
+    // the video really reached the first spoken word: unmute and start the take NOW
+    if(t>=voiceStart-0.02)startTake();
+    // safety net: only if the video never played at all (clock frozen, e.g. blocked
+    // by the network overlay) — start the take so the button still produces sound.
+    // A playing-but-buffering video keeps cmpClockMoved true, so sync is preserved.
+    if(!cmpStarted&&!cmpClockMoved&&Date.now()-cmpStartWall>1500)startTake();
+    if(t>=stopAt){
+      // pause FIRST, then restore volume: restoring volume while the video keeps
+      // playing made the original jump back to full volume right after the compare
+      try{player.pauseVideo();}catch(e){}
+      stopCompare();
+    }
+  },60);
+}
+
+/* PLAYING no longer starts the recording. It fires before seek+buffer settles, which
+   made the take lag. playCompare()'s timer starts it off the video clock instead. */
+function onPlayingStart(){}
+
+/* ---------- transcript (captions with timestamps) ---------- */
+let trOpen=false, trCues=[], trSentences=[], trVid=null, trTick=null;
+let mainWasPlaying=false;  // was the main video playing when the sentence panel opened
+const trPanel=document.getElementById('transcript');
+const trLangSel=document.getElementById('trLang');
+const trInfo=document.getElementById('trInfo');
+function fmtTime(s){s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+
+/* Split captions into complete sentences. Auto-generated cues often hold several
+   sentences in one cue, so also split INSIDE a cue and estimate each sentence's
+   time from its character position in that cue. */
+const ABBREV_RE=/^(?:Mr|Mrs|Ms|Dr|Prof|Sr|Jr|St|vs|etc|No|e\.g|i\.e|U\.S|U\.K|U\.S\.A)$/i;
+function isTerminator(s,i){
+  const ch=s[i];
+  if(ch!=='.'&&ch!=='?'&&ch!=='!'&&ch!=='…')return false;
+  if(ch!=='.')return true;
+  if(i>0&&i+1<s.length&&/\d/.test(s[i-1])&&/\d/.test(s[i+1]))return false; // 3.14
+  const m=s.slice(0,i).match(/([A-Za-z]+(?:\.[A-Za-z]+)*)$/);
+  const tok=m?m[1]:'';
+  if(tok&&(ABBREV_RE.test(tok)||/^[A-Za-z]$/.test(tok)))return false; // Mr. / U.S. / A.
+  return true;
+}
+function splitSegments(text){
+  const out=[];
+  let start=0;
+  for(let i=0;i<text.length;i++){
+    if(!isTerminator(text,i))continue;
+    let j=i+1;
+    while(j<text.length&&/[.?!…]/.test(text[j]))j++;
+    while(j<text.length&&/["')\]]/.test(text[j]))j++;
+    out.push({text:text.slice(start,j).trim(),start,end:j,done:true});
+    start=j;i=j-1;
+  }
+  if(start<text.length)out.push({text:text.slice(start).trim(),start,end:text.length,done:false});
+  return out.filter(x=>x.text);
+}
+function buildSentences(cues){
+  const out=[];
+  let buf='',bufT=null,bufEnd=0;
+  const flush=()=>{
+    if(buf.trim())out.push({t:bufT,d:Math.max(0,bufEnd-bufT),text:buf.trim()});
+    buf='';bufT=null;bufEnd=0;
+  };
+  const arr=(cues||[]).filter(c=>String(c.text||'').trim());
+  for(let k=0;k<arr.length;k++){
+    const c=arr[k], txt=String(c.text).trim();
+    const ct=Number(c.t)||0;
+    // YouTube auto-caption cues overlap heavily: next cue's t is the real end.
+    let ce=ct+Math.max(0.5,Number(c.d)||0);
+    if(k+1<arr.length)ce=Math.min(ce,Number(arr[k+1].t)||ce);
+    if(ce<=ct)ce=ct+0.5;
+    for(const seg of splitSegments(txt)){
+      const s0=ct+(ce-ct)*(seg.start/txt.length), s1=ct+(ce-ct)*(seg.end/txt.length);
+      if(bufT===null)bufT=s0;
+      if(buf&&/[A-Za-z0-9]$/.test(buf)&&/^[A-Za-z0-9]/.test(seg.text))buf+=' ';
+      buf+=seg.text;
+      bufEnd=Math.max(bufEnd,s1);
+      if(seg.done)flush();
+      else if(buf.length>=200||bufEnd-bufT>=20)flush(); // no-punctuation tracks
+    }
+  }
+  flush();
+  return out;
+}
+
+let trLoading=false;
+/* A caption request can fail transiently (player metadata or XML download).
+   Retry a couple of times so the first click does not require a page refresh. */
+async function captionApi(path){
+  let last;
+  for(let n=0;n<3;n++){
+    if(n)await new Promise(r=>setTimeout(r,400*n));
+    try{return await api(path);}catch(e){last=e;}
+  }
+  throw last;
+}
+async function loadCaptions(vid,lang){
+  if(trLoading)return;
+  trLoading=true;
+  stopCompare();
+  cancelCountdown();
+  if(recTarget!==null){if(mediaRec&&mediaRec.state!=='inactive'){try{mediaRec.onstop=null;}catch(e){}mediaRec.stop();}recTarget=null;}
+  trVid=vid;trSentences=[];
+  resetDict();
+  setTrInfo('Loading...');
+  try{
+    let j;
+    if(lang){j=await captionApi('/api/captions?v='+encodeURIComponent(vid)+'&lang='+encodeURIComponent(lang));}
+    else{
+      const opts=await captionApi('/api/captions?v='+encodeURIComponent(vid));
+      const langs=opts.langs||[];
+      if(!langs.length){setTrInfo('This video has no captions');trCues=[];trSentences=[];renderShadow();return;}
+      trLangSel.innerHTML='';
+      langs.forEach(l=>{const o=document.createElement('option');o.value=l.code;o.textContent=l.name+(l.auto?t(' (auto)'):'');trLangSel.appendChild(o);});
+      // Default to English captions when available (prefer manual over auto, accept en-* variants);
+      // fall back to Chinese, then the first track, when no English track exists.
+      const isEn=l=>l.code==='en'||/^en[-_]/i.test(l.code);
+      const prefer=(langs.find(l=>isEn(l)&&!l.auto)||langs.find(l=>isEn(l))||{}).code
+        ||['zh-Hans','zh-Hant'].find(c=>langs.some(l=>l.code===c&&!l.auto))||langs[0].code;
+      trLangSel.value=prefer;
+      j=await captionApi('/api/captions?v='+encodeURIComponent(vid)+'&lang='+encodeURIComponent(prefer));
+    }
+    trCues=j.cues||[];
+    trSentences=buildSentences(trCues);
+    dictAnswered=new Array(trSentences.length).fill(false);
+    setTrInfo('');
+    if(typeof resetShadow==='function')resetShadow();
+    syncShadowPlayhead();
+    if(dictMode)renderDict();
+    // Caption load only locates the card; playback starts when the user clicks Play sentence.
+  }catch(e){
+    trLangSel.innerHTML='';
+    trCues=[];trSentences=[];
+    if(String(e.message||'').includes('no captions')){
+      setTrInfo('This video has no captions');
+    }else{
+      setTrInfo('Fetch failed');
+    }
+  }
+  finally{trLoading=false;}
+}
+document.getElementById('ccBtn').onclick=()=>{
+  if(!needServer())return;
+  if(!playlist.length||current<0){showMsg('Pick a video first');return;}
+  trOpen=!trOpen;trPanel.classList.toggle('open',trOpen);
+  document.getElementById('ccBtn').classList.toggle('active',trOpen);
+  const stage=document.querySelector('.stage');
+  stage.classList.toggle('with-transcript',trOpen);
+  if(trOpen){
+    // Entering sentence mode: pause the main video, remembering whether it was
+    // playing so closing can resume it from the current position.
+    mainWasPlaying=!!(player&&apiReady&&player.getPlayerState&&player.getPlayerState()===1);
+    if(mainWasPlaying){try{player.pauseVideo();}catch(e){}}
+    // Only scroll in a very short window where the panel is still below the fold.
+    setTimeout(()=>{
+      if(!trOpen)return;
+      const sr=stage.getBoundingClientRect(), pr=trPanel.getBoundingClientRect();
+      if(pr.top>sr.bottom-40){try{trPanel.scrollIntoView({block:'nearest'});}catch(e){}}
+    },0);
+    const vid=playlist[current].id;
+    if(trVid!==vid)loadCaptions(vid);
+    else syncShadowPlayhead();
+    if(!trTick)trTick=setInterval(syncShadowPlayhead,400);
+  }else{
+    if(trTick){clearInterval(trTick);trTick=null;}
+    resumeMainOnClose();
+  }
+};
+function resumeMainOnClose(){
+  if(mainWasPlaying&&player&&apiReady){try{player.playVideo();}catch(e){}}
+  mainWasPlaying=false;
+}
+function closeTranscript(){
+  trOpen=false;trPanel.classList.remove('open');document.getElementById('ccBtn').classList.remove('active');
+  document.querySelector('.stage').classList.remove('with-transcript');
+  stopCompare();
+  stopDictPlayback();
+  stopShadowPlayback();
+  setDictMode(false);
+  cancelCountdown();
+  if(recTarget!==null){if(mediaRec&&mediaRec.state!=='inactive'){try{mediaRec.onstop=null;}catch(e){}mediaRec.stop();}recTarget=null;}
+  if(trTick){clearInterval(trTick);trTick=null;}
+  resumeMainOnClose();
+};
+trLangSel.onchange=()=>{if(trVid)loadCaptions(trVid,trLangSel.value);};
+document.getElementById('trCopy').onclick=async()=>{
+  if(!trSentences.length)return;
+  const text=trSentences.map(c=>'['+fmtTime(c.t)+'] '+c.text).join('\n');
+  try{await navigator.clipboard.writeText(text);document.getElementById('trCopy').textContent=t('Copied');setTimeout(()=>document.getElementById('trCopy').textContent=t('Copy all'),1500);}
+  catch(e){showMsg('Copy failed: {0}',e.message);}
+};
+
+/* ---------- shared navigation row (one row for both Recording and Dictation tabs) ---------- */
+const navPrev=document.getElementById('navPrev'), navNext=document.getElementById('navNext');
+const navProg=document.getElementById('navProg'), navTotal=document.getElementById('navTotal');
+const navPlay=document.getElementById('navPlay');
+function setNavPlayLabel(playing){navPlay.textContent=t(playing?'❚❚ Pause':'▶ Play sentence');}
+function refreshNav(){
+  const idx=dictMode?dictIdx:shIdx;
+  navProg.max=trSentences.length;
+  navProg.value=String(idx+1);
+  navTotal.textContent='/ '+trSentences.length;
+  const playing=dictMode?!!dictTimer:!!shTimer;
+  setNavPlayLabel(playing);
+}
+/* One navigation flow for BOTH tabs: ◀ / ▶ / jump all select a sentence, render
+   the active tab's panel, and auto-play that sentence. Recording and Dictation
+   differ only in which index/render/play trio backs the active tab. */
+function moveToSentence(idx,autoPlay){
+  if(!trSentences.length)return;
+  idx=(idx+trSentences.length)%trSentences.length;
+  if(dictMode){
+    if(idx===dictIdx)return;
+    stopDictPlayback();dictIdx=idx;renderDict();if(autoPlay)playDict();
+  }else{
+    if(idx===shIdx)return;
+    stopShadowPlayback();shIdx=idx;renderShadow();if(autoPlay)playShadow();
+  }
+}
+function navPrevClick(){moveToSentence((dictMode?dictIdx:shIdx)-1,true);}
+function navNextClick(){moveToSentence((dictMode?dictIdx:shIdx)+1,true);}
+function navPlayClick(){
+  if(dictMode){
+    if(dictTimer){try{player.pauseVideo();}catch(e){}stopDictPlayback();return;}
+    playDict();
+  }else{
+    if(shTimer){try{player.pauseVideo();}catch(e){}stopShadowPlayback();return;}
+    playShadow();
+  }
+}
+function jumpNav(){
+  if(!trSentences.length)return;
+  const n=parseInt(navProg.value,10);
+  if(!isFinite(n)){navProg.value=String((dictMode?dictIdx:shIdx)+1);return;}
+  const idx=Math.min(Math.max(n,1),trSentences.length)-1;
+  navProg.value=String(idx+1);
+  moveToSentence(idx,true);
+}
+navPrev.onclick=navPrevClick;
+navNext.onclick=navNextClick;
+navPlay.onclick=navPlayClick;
+navProg.addEventListener('change',jumpNav);
+navProg.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();navProg.blur();jumpNav();}});
+
+/* ---------- dictation (listen to one sentence, type it, compare, continue) ---------- */
+let dictMode=false, dictIdx=0, dictAnswered=[], dictTimer=null, dictRevealed=false;
+let dictPrevVol=null, dictUnmuted=false, dictLeadWall=0;   // muted lead-in before the sentence truly starts
+const dictPanel=document.getElementById('dict');
+const dictInput=document.getElementById('dictInput');
+const dictResult=document.getElementById('dictResult');
+const dictRevealBtn=document.getElementById('dictReveal');
+function syncRevealBtn(){dictRevealBtn.textContent=t(dictRevealed?'◉ Hide original':'◉ Show original');}
+function dictSentence(){return dictIdx>=0&&dictIdx<trSentences.length?trSentences[dictIdx]:null;}
+function setDictMode(on){
+  dictMode=on;
+  dictPanel.style.display=on?'flex':'none';
+  document.getElementById('shadow').style.display=on?'none':'flex';
+  document.querySelectorAll('#trTabs .tr-tab').forEach(x=>x.classList.toggle('active',(x.dataset.trmode==='dict')===on));
+  if(on){
+    stopDictPlayback();stopShadowPlayback();
+    if(dictAnswered.length!==trSentences.length)dictAnswered=new Array(trSentences.length).fill(false);
+    renderDict();
+  }else{
+    stopDictPlayback();
+    renderShadow();
+    // the shared status bar still holds the Dictation line — swap it back
+    if(trSentences.length)setTrInfo('');
+  }
+}
+document.querySelectorAll('#trTabs .tr-tab').forEach(x=>x.onclick=()=>{
+  const want=x.dataset.trmode==='dict';
+  if(want===dictMode)return;
+  if(!trSentences.length){setTrInfo('No captions to display.');return;}
+  setDictMode(want);
+  if(!want)resetShadow();  // entering Recording: locate the card on the playhead,
+                           // but do not restart playback (that seeked to the first sentence)
+});
+function stopDictPlayback(){
+  if(dictTimer){clearInterval(dictTimer);dictTimer=null;}
+  // restore volume in case we stopped during the muted lead-in
+  if(dictPrevVol!==null){try{restoreShadowVol(dictPrevVol);}catch(e){}dictPrevVol=null;}
+  dictUnmuted=false;
+  if(dictMode)setNavPlayLabel(false);
+}
+function renderDict(){
+  const c=dictSentence();
+  if(!c){dictInput.value='';dictResult.innerHTML='';dictRevealed=false;syncRevealBtn();refreshNav();return;}
+  refreshNav();
+  dictInput.value='';dictResult.innerHTML='';
+  dictRevealed=false;syncRevealBtn();
+  dictInput.disabled=false;
+  setTrInfo('');
+  setTimeout(()=>{try{dictInput.focus();}catch(e){}},50);
+}
+function playDict(){
+  const c=dictSentence();
+  if(!c){setTrInfo('No captions to display.');return;}
+  if(!player||!apiReady){showMsg('Player is not ready');return;}
+  stopDictPlayback();
+  stopCompare();
+  cancelCountdown();
+  // YouTube snaps seekTo() to a keyframe and needs time to buffer, so seeking
+  // exactly to the cue time can swallow the first words. Seek a little earlier
+  // to absorb that, but MUTE the lead-in so the previous sentence is not heard;
+  // unmute as soon as playback reaches this sentence's real start.
+  const lead=Math.min(0.7,c.t);
+  const startAt=Math.max(0,c.t-lead);
+  // Reuse the same guards as shadow playback: a muted/leading-in player reports
+  // getVolume()===0, and saving that as the "original" volume is what makes rapid
+  // Next clicks leave every later sentence silent. safeShadowVol() folds 0 to 100.
+  try{dictPrevVol=safeShadowVol();player.setVolume(0);}catch(e){dictPrevVol=null;}
+  dictLeadWall=Date.now();
+  dictUnmuted=(lead===0);
+  player.seekTo(startAt,true);
+  player.playVideo();
+  setNavPlayLabel(true);
+  // pause exactly at the end of this sentence
+  const stopAt=c.t+Math.max(0.6,c.d||0);
+  dictTimer=setInterval(()=>{
+    if(!dictMode){stopDictPlayback();return;}
+    let cur=0;try{cur=player.getCurrentTime?player.getCurrentTime():0;}catch(e){}
+    // Unmute slightly before the cue time: auto captions lag the real speech,
+    // so waiting for c.t cut the first word. Order from the speech-lead setting.
+    const dictUnmuteAt=c.t-volPref.lead/1000-0.02;
+    // wall-clock fallback mirrors playShadow: if the clock freezes during buffering,
+    // never stay silent forever.
+    if(!dictUnmuted&&(cur>=dictUnmuteAt||Date.now()-dictLeadWall>1500)){
+      try{restoreShadowVol(dictPrevVol!==null?dictPrevVol:100);}catch(e){}
+      dictUnmuted=true;dictPrevVol=null;
+    }
+    if(cur>=stopAt){
+      try{player.pauseVideo();}catch(e){}
+      stopDictPlayback();
+      setTrInfo('Sentence ended. Type what you heard, then check.');
+      try{dictInput.focus();}catch(e){}
+    }
+  },80);
+}
+document.getElementById('dictClear').onclick=()=>{dictInput.value='';dictResult.innerHTML='';dictRevealed=false;syncRevealBtn();try{dictInput.focus();}catch(e){}};
+function normWords(s){
+  // Drop non-speech captions before comparing: [laughter], (laughing), speaker-turn >>/<<, music notes.
+  // The original text is still shown verbatim in the "Original:" line.
+  return String(s||'')
+    .replace(/\[[^\]]*\]/g,' ')
+    .replace(/\([^)]*\)/g,' ')
+    .replace(/>>|<<|♪|♫|♩|♬/g,' ')
+    .toLowerCase().replace(/[^\p{L}\p{N}'\s]/gu,' ')
+    .replace(/\s+/g,' ').trim().split(' ').filter(Boolean);
+}
+/* Time of the first actually-spoken word in a caption sentence. Only a *timed*
+   non-speech stretch at the very start ([laughter], [music], (...)) needs shifting:
+   align to the first raw cue that carries speech after it, or interpolate by
+   character position. Speaker-turn markers (>>/<<) and music notes carry NO audible
+   gap — they sit flush against the following word — so they must be ignored; shifting
+   for them clipped the first syllable (">> What" became "hat"). A normal sentence
+   already starts at its first word, so return c.t directly: pushing it to a later cue
+   would shrink Compare's play window to a fraction of a second. */
+function voiceStartOf(c){
+  if(!c)return 0;
+  const text=String(c.text||'');
+  const t0=Number(c.t)||0;
+  // Leading markup: bracketed/parenthesized descriptions ([laughter], (music)),
+  // speaker-turn markers (>>/<<), music notes and whitespace. We scan past all of it
+  // so 'l' in [laughter] is not taken for the first spoken letter — but only a
+  // bracketed/parenthesized description is a real *timed* non-speech stretch.
+  const leadMarks=text.match(/^(?:\[[^\]]*\]|\([^)]*\)|>>|<<|[♪♫♩♬]|\s)+/u);
+  const lead=leadMarks?leadMarks[0]:'';
+  const timedMark=/\[[^\]]*\]|\([^)]*\)/u.test(lead);
+  if(!timedMark)return t0; // real word, or only >>/<< / notes — start at the cue time
+  const m=lead.length;
+  if(m>=text.length)return t0; // no speech at all in this sentence
+  const dur=Math.max(0,Number(c.d)||0), end=t0+dur;
+  /* A timed non-speech mark ([laughter] etc.) really is silent, so align to the
+     first later cue that carries speech; if the marks and speech share one cue,
+     interpolate by the first word's character position. */
+  const later=(trCues||[]).filter(x=>{
+    const ct=Number(x.t)||0;
+    return ct>t0+0.02 && ct<end+0.02 && normWords(x.text).length>0;
+  }).sort((a,b)=>(Number(a.t)||0)-(Number(b.t)||0));
+  if(later.length)return Math.min(Number(later[0].t)||0,end);
+  if(dur>0)return t0+(m/text.length)*dur;
+  return t0;
+}
+function checkDict(){
+  const c=dictSentence();
+  if(!c)return;
+  const typed=normWords(dictInput.value), orig=normWords(c.text);
+  // LCS word alignment: matched words are correct; unmatched original words were missed; unmatched typed words are wrong.
+  const n=typed.length,m=orig.length;
+  const dp=Array.from({length:n+1},()=>new Uint16Array(m+1));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)dp[i][j]=typed[i]===orig[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+  const origOk=new Array(m).fill(false),typedOk=new Array(n).fill(false);
+  let i=0,j=0;
+  while(i<n&&j<m){
+    if(typed[i]===orig[j]){origOk[j]=true;typedOk[i]=true;i++;j++;}
+    else if(dp[i+1][j]>=dp[i][j+1])i++;
+    else j++;
+  }
+  const hit=origOk.filter(Boolean).length;
+  const pct=m?Math.round(hit/m*100):(n===0?100:0);
+  // original for reference (grey); the highlighted line below is what the user typed
+  let html='<div class="orig">'+t('Original: ')+esc(c.text)+'</div>';
+  let typedOut='';
+  for(let k=0;k<n;k++)typedOut+=(k?' ':'')+'<span class="'+(typedOk[k]?'ok':'bad')+'">'+esc(typed[k])+'</span>';
+  html+='<div>'+t('Your input: ')+typedOut+'<span class="score">'+pct+'%</span></div>';
+  let miss='';let anyMiss=false;
+  for(let k=0;k<m;k++)if(!origOk[k]){miss+=(anyMiss?' ':'')+'<span class="miss">'+esc(orig[k])+'</span>';anyMiss=true;}
+  if(anyMiss)html+='<div class="orig" style="margin-top:3px">'+t('Missing: ')+miss+'</div>';
+  dictResult.innerHTML=html;
+  dictRevealed=true;syncRevealBtn();   // the comparison already shows the original
+  dictAnswered[dictIdx]=pct>=80;
+  setTrInfo('Check result: {0}% matched',pct);
+}
+document.getElementById('dictCheck').onclick=checkDict;
+dictRevealBtn.onclick=()=>{
+  if(dictRevealed){
+    dictRevealed=false;dictResult.innerHTML='';syncRevealBtn();return;
+  }
+  const c=dictSentence();if(!c)return;
+  dictRevealed=true;
+  dictResult.innerHTML='<div class="orig">'+t('Original: ')+esc(c.text)+'</div>';
+  syncRevealBtn();
+};
+dictInput.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();checkDict();}
+});
+/* reset dictation state whenever the caption set changes */
+function resetDict(){
+  stopDictPlayback();
+  dictIdx=0;dictAnswered=[];dictRevealed=false;
+  dictResult.innerHTML='';dictInput.value='';syncRevealBtn();
+}
+
+/* ---------- shadowing mode: play a sentence, pause, record, auto-advance ----------
+   The Recording tab is a step-by-step shadowing flow. It reuses the same
+   recording engine (startRecord/stopRecord/saveRecording) keyed by sentence index. */
+let shIdx=0, shTimer=null, shPrevVol=null, shUnmuted=false, shLeadWall=0;
+/* A muted player reports getVolume()===0 — never remember that as the "original" volume,
+   or restoring it keeps the sentence silent forever. unMute() is also required because
+   setVolume() alone does not clear YouTube's muted state. */
+function safeShadowVol(){try{const v=player.getVolume();return (typeof v==='number'&&v>0)?v:100;}catch(e){return 100;}}
+function restoreShadowVol(v){try{if(player&&player.setVolume)player.setVolume(v>0?v:100);}catch(e){}try{if(player&&player.unMute)player.unMute();}catch(e){}}
+const shPanel=document.getElementById('shadow');
+const shCaption=document.getElementById('shCaption');
+const shTakes=document.getElementById('shTakes');
+const shRecBtn=document.getElementById('shRec');
+function shSentence(){return shIdx>=0&&shIdx<trSentences.length?trSentences[shIdx]:null;}
+function stopShadowPlayback(){
+  if(shTimer){clearInterval(shTimer);shTimer=null;}
+  if(shPrevVol!==null){restoreShadowVol(shPrevVol);shPrevVol=null;}
+  shUnmuted=false;
+  shRecBtn.textContent=t('● Record');
+  shRecBtn.classList.remove('doing');
+  if(!dictMode)refreshNav();
+}
+function renderShadow(){
+  refreshNav();
+  const c=shSentence();
+  if(!c){
+    shCaption.innerHTML='<span class="ts">—</span>'+t('No captions to display.');
+    shCaption.classList.remove('done');
+    shTakes.innerHTML='';
+    shRecBtn.disabled=true;document.getElementById('shCompare').disabled=true;
+    return;
+  }
+  shRecBtn.disabled=false;document.getElementById('shCompare').disabled=false;
+  shCaption.classList.remove('done');   // a different sentence is now shown
+  shCaption.innerHTML='<span class="ts">'+fmtTime(c.t)+'</span>'+esc(c.text);
+  // take chips: click Rec to compare, click ✕ to delete
+  const takes=recTakes(c);
+  shTakes.innerHTML=takes.length
+    ? takes.map(([id,r],n)=>{
+        const num=(typeof r.no==='number'?r.no:n+1);
+        return '<span class="tk-wrap"><button class="tk" data-cmp="'+id+'" title="'+t('Play recording Rec{0}: original + your recording',num)+'">Rec'+num+'</button><button class="tk-del" data-del="'+id+'" title="'+t('Delete Rec{0}',num)+'">✕</button></span>';
+      }).join('')
+    : '';
+  // recording button state mirrors the sharing engine
+  if(recPending===shIdx){shRecBtn.textContent=String(recCount);shRecBtn.classList.add('doing');}
+  else if(recTarget===shIdx){shRecBtn.textContent=t('■ Stop');shRecBtn.classList.add('doing');}
+  else{shRecBtn.textContent=t('● Record');shRecBtn.classList.remove('doing');}
+}
+function playShadow(){
+  const c=shSentence();
+  if(!c){setTrInfo('No captions to display.');return;}
+  if(!player||!apiReady){showMsg('Player is not ready');return;}
+  stopShadowPlayback();
+  stopCompare();
+  cancelCountdown();
+  shCaption.classList.remove('done');
+  // same muted lead-in as dictation: absorb keyframe snapping without playing the previous sentence
+  const lead=Math.min(0.7,c.t), startAt=Math.max(0,c.t-lead);
+  try{if(player.isMuted&&player.isMuted())player.unMute();}catch(e){}
+  shPrevVol=safeShadowVol();
+  try{player.setVolume(0);}catch(e){}
+  shLeadWall=Date.now();
+  shUnmuted=(lead===0);
+  player.seekTo(startAt,true);
+  player.playVideo();
+  const stopAt=c.t+Math.max(0.6,c.d||0);
+  shTimer=setInterval(()=>{
+    if(!trOpen||dictMode){stopShadowPlayback();return;}
+    let cur=0;try{cur=player.getCurrentTime?player.getCurrentTime():0;}catch(e){}
+    // Unmute slightly BEFORE the cue time: auto captions lag the real speech, so
+    // waiting for c.t swallowed the first word ("What" -> "t"). The lead-in is
+    // muted from c.t-0.7, so a lead up to ~0.5 s still stays inside that cushion.
+    // Wall-clock fallback if the clock freezes (buffering/blocked).
+    const unmuteAt=c.t-volPref.lead/1000-0.02;
+    if(!shUnmuted&&(cur>=unmuteAt||Date.now()-shLeadWall>1500)){
+      restoreShadowVol(shPrevVol!==null?shPrevVol:100);
+      shUnmuted=true;shPrevVol=null;
+    }
+    if(cur>=stopAt){
+      try{player.pauseVideo();}catch(e){}
+      stopShadowPlayback();
+      shCaption.classList.add('done');
+      setTrInfo('Sentence ended. Click Record to say it yourself, or Next to skip.');
+    }
+  },80);
+  refreshNav();
+}
+shRecBtn.onclick=()=>{
+  if(recPending===shIdx||recTarget===shIdx){stopRecord();return;}
+  const c=shSentence();if(!c)return;
+  if(recTakes(c).length>=10){showMsg('At most 10 takes can be saved for one sentence. Delete a take first.');return;}
+  stopShadowPlayback();startRecord(shIdx);
+};
+document.getElementById('shRecPlay').onclick=()=>{
+  const c=shSentence();if(!c)return;
+  const takes=recTakes(c);
+  if(!takes.length)return;
+  toggleSoloRecording(takes[takes.length-1][0]);
+};
+document.getElementById('shCompare').onclick=()=>{
+  const c=shSentence();if(!c)return;
+  const takes=recTakes(c);
+  if(!takes.length)return;
+  playCompare(takes[takes.length-1][0]);
+};
+shTakes.addEventListener('click',e=>{
+  const d=e.target.closest('button[data-del]');if(d){deleteRecording(d.dataset.del);return;}
+  const b=e.target.closest('button[data-cmp]');if(b)playCompare(b.dataset.cmp);
+});
+/* index of the sentence currently under the video playhead */
+function shadowIdxAtPlayhead(){
+  if(!player||!player.getCurrentTime)return 0;
+  let cur=0;try{cur=player.getCurrentTime();}catch(e){}
+  let idx=0;
+  for(let i=0;i<trSentences.length;i++){if(trSentences[i].t<=cur)idx=i;else break;}
+  return idx;
+}
+/* keep the shadowing card on the sentence the video is actually playing.
+   Skip while shadowing/record/compare own the playhead, or it would fight them. */
+function syncShadowPlayhead(){
+  if(!trOpen||dictMode||!trSentences.length)return;
+  if(!player||!player.getCurrentTime)return;
+  // follow only while the video is actually playing; when it pauses at a sentence
+  // end (shadow flow), keep that sentence so the user can record it
+  try{if(player.getPlayerState&&player.getPlayerState()!==1)return;}catch(e){}
+  if(shTimer||recTarget!==null||recPending>=0||cmpTimer)return;
+  const idx=shadowIdxAtPlayhead();
+  if(idx!==shIdx){shIdx=idx;renderShadow();}
+}
+function resetShadow(){
+  stopShadowPlayback();
+  shIdx=shadowIdxAtPlayhead();   // start at the sentence under the playhead, not always #1
+  renderShadow();
+}
+/* ---------- YouTube iframe API (loaded lazily) ---------- */
+function onYouTubeIframeAPIReady(){
+  apiReady=true;
+  apiLoading=false;
+  if(playlist.length&&current>=0)ensurePlayer(playlist[current].id,pendingAutoplay);
+}
+
+/* ---------- YouTube connection status badge + blocking overlay ---------- */
+const connBadge=document.getElementById('connBadge'), connText=document.getElementById('connText');
+const netMask=document.getElementById('netMask'), netMaskMsg=document.getElementById('netMaskMsg');
+let netMaskMsgFn=null; // () => localized message, re-evaluated on language switch
+function showNetMask(show){netMask.classList.toggle('open',!!show);}
+function renderNetMask(){
+  netMaskMsg.textContent=netMaskMsgFn?netMaskMsgFn():t('This page needs access to YouTube. Check your network connection, then try again.');
+}
+document.getElementById('netMaskRetry').onclick=()=>checkConn(true);
+function setConn(state,text,title){
+  connBadge.className='badge conn '+state;
+  connText.textContent=text;
+  connBadge.title=title||t('Click to recheck the YouTube connection');
+  if(state==='st-bad')showNetMask(true);
+  else if(state==='st-ok')showNetMask(false);
+  // st-check keeps the current overlay state
+}
+let connRender=null; // re-draws the badge in the current language from cached facts
+let connChecking=false;
+function renderConnFromCache(){
+  if(connRender)connRender();
+  renderNetMask();
+}
+async function checkConn(force){
+  if(location.protocol==='file:'){
+    netMaskMsgFn=()=>t('Open the page via start-youtube-viewer.bat');
+    connRender=()=>setConn('st-bad',t('Local file mode'),t('Open the page via start-youtube-viewer.bat'));
+    renderConnFromCache();return;
+  }
+  if(connChecking)return;
+  connChecking=true;
+  connRender=()=>setConn('st-check',t('Checking connection...'));
+  netMaskMsgFn=()=>t('Checking connection...');
+  renderConnFromCache();
+  // Playback happens in the browser, so browser reachability is authoritative; a proxied server does not mean the browser can play.
+  let browserOk=false, detailKey='', detailArgs=[];
+  const ctl=new AbortController();
+  const timer=setTimeout(()=>ctl.abort(),9000);
+  const t0=performance.now();
+  try{
+    await fetch('https://www.youtube.com/iframe_api?_t='+Date.now(),{mode:'no-cors',cache:'no-store',signal:ctl.signal});
+    browserOk=true;detailKey='RTT {0}ms';detailArgs=[Math.round(performance.now()-t0)];
+  }catch(e){
+    if(e&&e.name==='AbortError'){detailKey='Timed out after 9s';detailArgs=[];}
+    else{detailKey=null;detailArgs=[String((e&&e.message)||e)];}
+  }finally{clearTimeout(timer);}
+  // The server proxy channel is informational only and does not decide the badge state
+  let srvKey='';
+  try{
+    const j=await fetch('/api/health'+(force?'?force=1':''),{cache:'no-store'}).then(r=>r.json());
+    srvKey=j.ok?(j.proxy?'Server reachable via proxy':'Server reachable directly'):'Server cannot reach YouTube';
+  }catch(e){srvKey='Server check failed';}
+  const localDetail=()=>detailKey?t(detailKey,...detailArgs):detailArgs[0];
+  if(browserOk){
+    netMaskMsgFn=null;
+    connRender=()=>setConn('st-ok',t('Connected to YouTube'),
+      t('{0} - browser {1} - click to recheck',t(srvKey),localDetail()));
+  }else{
+    netMaskMsgFn=()=>t('Browser cannot reach YouTube ({0}) - {1}',localDetail(),t(srvKey));
+    connRender=()=>setConn('st-bad',t('YouTube connection error'),
+      t('Browser cannot reach YouTube ({0}) - {1} - click to recheck',localDetail(),t(srvKey)));
+  }
+  renderConnFromCache();
+  connChecking=false;
+}
+connBadge.onclick=()=>checkConn(true);
+
+/* ---------- language switching ---------- */
+function applyLang(){
+  document.documentElement.lang=(LANG==='en')?'en':(LANG==='zh-CN'?'zh-CN':'zh-TW');
+  document.title=t('Local YouTube Viewer');
+  document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=t(el.getAttribute('data-i18n'));});
+  document.querySelectorAll('[data-i18n-title]').forEach(el=>{el.title=t(el.getAttribute('data-i18n-title'));});
+  document.querySelectorAll('[data-i18n-alt]').forEach(el=>{el.alt=t(el.getAttribute('data-i18n-alt'));});
+  const inp=document.getElementById('input');
+  if(inp)inp.placeholder=t('One YouTube link or video ID per line')+'\n'+t('Optional title: link | My title');
+  document.querySelectorAll('[data-i18n-ph]').forEach(el=>{el.placeholder=t(el.getAttribute('data-i18n-ph'));});
+  const ls=document.getElementById('langSel');
+  if(ls)ls.value=LANG;
+  // fullscreen label is state-dependent
+  const fsb=document.getElementById('fsBtn');
+  if(fsb)fsb.textContent=document.fullscreenElement?t('⛶ Exit fullscreen'):t('⛶ Fullscreen');
+  // re-render dynamic regions built from JS
+  syncRevealBtn();
+  if(typeof renderShadow==='function')renderShadow();
+  render();
+  renderChannels();
+  renderFavorites();
+  if(lastHint)setHint(lastHint.key,...lastHint.args);
+  if(lastPlHint)setPlHint(lastPlHint.key,...lastPlHint.args);
+  if(lastTrInfo)setTrInfo(lastTrInfo.key,...lastTrInfo.args);
+  if(lastMsg)renderMsg();
+  renderConnFromCache();
+}
+document.getElementById('langSel').onchange=(ev)=>{
+  LANG=ev.target.value;
+  try{localStorage.setItem('yt-viewer-lang',LANG);}catch(e){}
+  applyLang();
+};
+
+/* ---------- keyboard shortcuts (ignored while typing or in dialogs) ---------- */
+function isTyping(el){return !!el&&(el.tagName==='INPUT'||el.tagName==='TEXTAREA'||el.tagName==='SELECT'||el.tagName==='BUTTON'||el.isContentEditable);}
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+    if(msgMask.classList.contains('open')){closeMsg(false);e.preventDefault();return;}
+    if(trOpen){closeTranscript();e.preventDefault();}
+    return;
+  }
+  if(e.ctrlKey||e.metaKey||e.altKey||isTyping(e.target))return;
+  if(netMask.classList.contains('open')||msgMask.classList.contains('open'))return;
+  switch(e.key){
+    case ' ': case 'Spacebar':
+      if(recTarget===null&&recPending<0){e.preventDefault();document.getElementById('playBtn').click();}
+      break;
+    case 'ArrowRight': e.preventDefault();next();break;
+    case 'ArrowLeft': e.preventDefault();prev();break;
+    case 'c': case 'C': e.preventDefault();document.getElementById('ccBtn').click();break;
+    case 'f': case 'F': e.preventDefault();fsBtn.click();break;
+  }
+});
+
+/* ---------- recording volume settings UI ---------- */
+const volBtn=document.getElementById('volBtn'), volPop=document.getElementById('volPop');
+const volRanges={orig:document.getElementById('volOrig'),rec:document.getElementById('volRec'),solo:document.getElementById('volSolo'),lead:document.getElementById('volLead')};
+const volLabels={orig:document.getElementById('volOrigVal'),rec:document.getElementById('volRecVal'),solo:document.getElementById('volSoloVal'),lead:document.getElementById('volLeadVal')};
+function syncVolUI(){
+  volRanges.orig.value=String(Math.round(volPref.orig));
+  volRanges.rec.value=String(Math.round(volPref.rec*100));
+  volRanges.solo.value=String(Math.round(volPref.solo*100));
+  volRanges.lead.value=String(Math.round(volPref.lead));
+  volLabels.orig.textContent=Math.round(volPref.orig)+'%';
+  volLabels.rec.textContent=Math.round(volPref.rec*100)+'%';
+  volLabels.solo.textContent=Math.round(volPref.solo*100)+'%';
+  volLabels.lead.textContent=Math.round(volPref.lead)+'ms';
+}
+function applyVolLive(){
+  // apply tweaks immediately to whatever is currently sounding
+  if(cmpPending&&cmpStarted){try{player.setVolume(volPref.orig);}catch(e){}}
+  if(cmpPending&&cmpAudio){try{cmpAudio.volume=volPref.rec;}catch(e){}}
+  if(soloAudio&&soloRecId){try{soloAudio.volume=volPref.solo;}catch(e){}}
+}
+function closeVolPop(){volPop.classList.remove('open');}
+volBtn.onclick=(e)=>{
+  e.stopPropagation();
+  if(volPop.classList.contains('open')){closeVolPop();return;}
+  syncVolUI();
+  volPop.classList.add('open');
+  const r=volBtn.getBoundingClientRect(), pw=volPop.offsetWidth, ph=volPop.offsetHeight;
+  let left=r.right-pw, top=r.top-ph-8;
+  if(left<8)left=8; if(left+pw>window.innerWidth-8)left=Math.max(8,window.innerWidth-pw-8);
+  if(top<8)top=r.bottom+8;
+  volPop.style.left=left+'px'; volPop.style.top=top+'px';
+};
+document.addEventListener('click',e=>{
+  if(volPop.classList.contains('open')&&!volPop.contains(e.target)&&e.target!==volBtn)closeVolPop();
+});
+for(const [key,range] of Object.entries(volRanges)){
+  range.addEventListener('input',()=>{
+    const n=Number(range.value);
+    // orig/lead store plain numbers (0-100 volume, 0-800 ms); rec/solo store 0-1.
+    volPref[key]=(key==='orig'||key==='lead')?n:n/100;
+    volLabels[key].textContent=n+(key==='lead'?'ms':'%');
+    saveVolPref(); applyVolLive();
+  });
+}
+document.getElementById('volReset').onclick=()=>{
+  volPref={...VOL_DEF}; saveVolPref(); syncVolUI(); applyVolLive();
+};
+syncVolUI();
+
+/* ---------- boot: load shared state first ---------- */
+const APP_VERSION='1.3.0';
+document.getElementById('verTag').textContent='v'+APP_VERSION;
+let stateReady=false;
+async function boot(){
+  applyLang();
+  render();renderChannels();renderFavorites();
+  await initState();
+  stateReady=true;
+  render();renderChannels();renderFavorites();
+  if(activeChannel&&location.protocol!=='file:'){
+    const c=channels.find(x=>x.id===activeChannel);
+    selectChannel(activeChannel,c);
+  }
+  checkConn();
+  setInterval(()=>checkConn(),30000);
+  // poll for changes made in other browsers/tabs
+  setInterval(async()=>{
+    if(location.protocol==='file:')return;
+    try{
+      const j=await api('/api/state');
+      if(j.state&&typeof j.state._t==='number'&&j.state._t>_t){
+        const wasPlaying=playlist[current]&&playlist[current].id;
+        applyState(j.state);render();renderChannels();renderFavorites();
+        if(trOpen)renderShadow();
+        const nowId=playlist[current]&&playlist[current].id;
+        if(player&&nowId&&nowId!==wasPlaying)ensurePlayer(nowId,true);
+      }
+    }catch(e){}
+  },3000);
+}
+boot();
+</script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+# Runtime / user data — never version these
+# Chrome/Edge app-mode profile (cache, favicons, history)
+.app-profile/
+# user's recorded audio takes
+recordings/
+# playlist, favorites, recording metadata
+viewer-state.json
+# launcher / server log
+launcher.log
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# Temporary files
+caps_tmp.json
+*_tmp.json
+
+# OS / editor noise
+Thumbs.db
+.DS_Store
+*.swp
+*~
