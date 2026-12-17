@@ -84,6 +84,7 @@ button.busy{opacity:.7;cursor:progress}
 .chan .rm:hover{color:var(--accent)}
 .vid{display:flex;gap:9px;padding:7px;border-radius:8px;align-items:flex-start}
 .vid:hover{background:var(--panel2)}
+.vid.active{background:var(--panel2);box-shadow:inset 3px 0 0 var(--accent)}
 .vid img{width:104px;height:59px;object-fit:cover;border-radius:6px;background:#000;flex:none;cursor:pointer}
 .vid .meta{flex:1;min-width:0}
 .vid .t{font-size:12px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
@@ -131,6 +132,20 @@ header .lang-sel{flex:none;font-family:inherit;font-size:12px;padding:6px 10px;b
 header .lang-sel:hover{border-color:var(--accent2)}
 .ctrl-btn{width:40px;height:40px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;flex:none}
 .ctrl-btn.main{background:var(--accent);border-color:var(--accent);color:#fff;width:48px;height:48px}
+/* Keep the ±10s pair compact so the control bar stays on one line down to ~1000px;
+   a second row changes .controls height and fitStage() would shrink the player. */
+.controls .seek-btn{padding:5px 6px;font-size:11px;flex:none}
+/* Sentence mode is the app's one core feature: a filled, glowing icon toggle at
+   the far right of the bar. When open it goes transparent with a red outline/glow. */
+.controls #ccBtn{
+  margin-left:auto;flex:none;background:var(--accent);border-color:var(--accent);color:#fff;
+  width:40px;height:40px;padding:0;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 0 1px rgba(255,74,74,.3),0 3px 10px rgba(255,74,74,.24);
+}
+.controls #ccBtn svg{width:21px;height:21px;display:block}
+.controls #ccBtn:hover{background:var(--accent2);border-color:var(--accent2)}
+.controls #ccBtn.active,.controls #ccBtn.active:hover{background:transparent;border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 0 14px rgba(255,74,74,.4),inset 0 0 12px rgba(255,74,74,.08)}
 .controls .rate-sel{flex:none;font-family:inherit;font-size:12px;padding:7px 8px;border:1px solid var(--border);border-radius:8px;background:var(--panel2);color:var(--text);cursor:pointer;outline:none}
 .controls .rate-sel:hover{border-color:#55555f}
 .transcript{width:100%;max-width:960px;display:none;flex-direction:column;margin-top:12px;border:1px solid var(--border);border-radius:10px;background:var(--panel);overflow:hidden;flex:none}
@@ -276,12 +291,11 @@ section.stage::-webkit-scrollbar{display:none}
 
     <div class="panel" id="panel-ch">
       <div class="box">
-        <input id="chSearch" data-i18n-ph="Search channel names, or paste a channel link / ID" placeholder="Search channel names, or paste a channel link / ID">
+        <input id="chSearch" data-i18n-ph="Paste a channel link, @handle or channel ID" placeholder="Paste a channel link, @handle or channel ID">
         <div class="row">
-          <button class="primary" id="chSearchBtn" data-i18n="Search">Search</button>
-          <button id="chLoadBtn" data-i18n="Load channel">Load channel</button>
+          <button class="primary" id="chLoadBtn" data-i18n="Load channel">Load channel</button>
         </div>
-        <div class="hint" id="chHint" aria-live="polite" data-i18n="Click a search result to save it and load its videos. Channel links, @handles and UC IDs all work.">Click a search result to save it and load its videos. Channel links, @handles and UC IDs all work.</div>
+        <div class="hint" id="chHint" aria-live="polite" data-i18n="Channel links, @handles and UC IDs all work.">Channel links, @handles and UC IDs all work.</div>
       </div>
       <div class="list" id="chList"></div>
     </div>
@@ -308,6 +322,8 @@ section.stage::-webkit-scrollbar{display:none}
       <button class="ctrl-btn" id="prevBtn" data-i18n-title="Previous" title="Previous">⏮</button>
       <button class="ctrl-btn main" id="playBtn" data-i18n-title="Play / pause" title="Play / pause">▶</button>
       <button class="ctrl-btn" id="nextBtn" data-i18n-title="Next" title="Next">⏭</button>
+      <button class="seek-btn" id="seekBackBtn" data-i18n-title="Back 10 seconds" title="Back 10 seconds">−10s</button>
+      <button class="seek-btn" id="seekFwdBtn" data-i18n-title="Forward 10 seconds" title="Forward 10 seconds">+10s</button>
       <span class="ctrl-sep"></span>
       <button id="shuffleBtn" data-i18n-title="Shuffle the playlist" title="Shuffle the playlist">🔀</button>
       <button id="loopBtn" data-i18n-title="Repeat the playlist" title="Repeat the playlist">🔁</button>
@@ -318,8 +334,9 @@ section.stage::-webkit-scrollbar{display:none}
         <option value="1.25">1.25×</option><option value="1.5">1.5×</option>
         <option value="1.75">1.75×</option><option value="2">2×</option>
       </select>
-      <span class="ctrl-sep"></span>
-      <button id="ccBtn" data-i18n-title="Sentence playback" data-i18n="📝 Sentence playback" title="Sentence playback">📝 Sentence playback</button>
+      <button id="ccBtn" data-i18n-title="Sentence mode" title="Sentence mode" aria-label="Sentence mode">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15v-3a9 9 0 0 1 18 0v3"/><rect x="2" y="14" width="5" height="8" rx="2"/><rect x="17" y="14" width="5" height="8" rx="2"/></svg>
+      </button>
     </div>
     <div class="transcript" id="transcript">
       <div class="tr-tabs" id="trTabs">
@@ -413,8 +430,6 @@ section.stage::-webkit-scrollbar{display:none}
 
 <script>
 /* ---------- i18n: English / Simplified Chinese / Traditional Chinese ---------- */
-const LANG_LABELS={en:'English','zh-CN':'简体中文','zh-TW':'繁體中文'};
-const LANG_ORDER=['en','zh-CN','zh-TW'];
 const I18N={
 'zh-CN':{
 'Local YouTube Viewer':'本地 YouTube 播放器',
@@ -445,12 +460,9 @@ const I18N={
 'Now playing: ':'正在播放：',
 'Video ':'视频 ',
 'Clear the entire playlist?':'清空整个播放列表？',
-'Search channel names, or paste a channel link / ID':'搜索频道名称，或粘贴频道链接 / ID',
-'Search':'搜索',
-'Searching':'搜索中',
+'Paste a channel link, @handle or channel ID':'粘贴频道链接、@用户名或频道 ID',
 'Load channel':'加载频道',
-'Click a search result to save it and load its videos. Channel links, @handles and UC IDs all work.':'点击搜索结果即可保存并加载其视频。频道链接、@handle 和 UC ID 都支持。',
-'Search results - click a channel to load its videos':'搜索结果 — 点击频道加载其视频',
+'Channel links, @handles and UC IDs all work.':'支持频道链接、@用户名和 UC 开头的频道 ID。',
 'My channels':'我的频道',
 ' (empty)':'（空）',
 'Videos (':'视频（',
@@ -467,9 +479,6 @@ const I18N={
 'Loading more videos...':'正在加载更多视频...',
 'Loaded {0} more videos.':'又加载了 {0} 个视频。',
 'Load failed: {0}':'加载失败：{0}',
-'No channels found. Try the full name or a channel link.':'未找到频道。试试完整名称或频道链接。',
-'Found {0} channels. Click one to load its videos.':'找到 {0} 个频道。点击一个加载其视频。',
-'Search failed: {0}':'搜索失败：{0}',
 'Load and play this video':'加载并播放此视频',
 'Video thumbnail':'视频缩略图',
 'Click to load the player':'点击加载播放器',
@@ -477,10 +486,11 @@ const I18N={
 'Previous':'上一个',
 'Play / pause':'播放 / 暂停',
 'Next':'下一个',
+'Back 10 seconds':'后退 10 秒',
+'Forward 10 seconds':'前进 10 秒',
 'Shuffle the playlist':'随机播放播放列表',
 'Repeat the playlist':'循环播放播放列表',
-'Sentence playback':'逐句播放',
-'📝 Sentence playback':'📝 逐句播放',
+'Sentence mode':'逐句模式',
 'Caption language':'字幕语言',
 'Copy all':'复制全部',
 'Play sentence':'播放本句',
@@ -583,7 +593,7 @@ const I18N={
 'Speech starts early by':'语音提前开始',
 'Start audio this much before the caption time (auto captions lag the real speech)':'在原字幕时间前这么早开始播放声音（自动字幕比真实语音滞后）',
 'Speech ends early by':'语音提前结束',
-'Stop audio this much before the caption end, so the next sentence does not bleed in':'在原字幕结束前这么早停止播放，避免下一句的开头混入本句',
+'Stop audio this much before the caption end, so the next sentence does not bleed in':'在原字幕结束前这么早停止播放，避免下一句的开头混入本句；短句会自动减小此值，以免截断最后一个词',
 'Reset to defaults':'恢复默认',
 'Retry connection':'重新检测连接',
 'Hide or show the playlist sidebar':'隐藏或显示播放列表栏',
@@ -618,12 +628,9 @@ const I18N={
 'Now playing: ':'現在播放：',
 'Video ':'影片 ',
 'Clear the entire playlist?':'清空整個播放清單？',
-'Search channel names, or paste a channel link / ID':'搜尋頻道名稱，或貼上頻道連結 / ID',
-'Search':'搜尋',
-'Searching':'搜尋中',
+'Paste a channel link, @handle or channel ID':'貼上頻道連結、@使用者名稱或頻道 ID',
 'Load channel':'載入頻道',
-'Click a search result to save it and load its videos. Channel links, @handles and UC IDs all work.':'點擊搜尋結果即可儲存並載入其影片。頻道連結、@handle 和 UC ID 都支援。',
-'Search results - click a channel to load its videos':'搜尋結果 — 點擊頻道載入其影片',
+'Channel links, @handles and UC IDs all work.':'支援頻道連結、@使用者名稱和 UC 開頭的頻道 ID。',
 'My channels':'我的頻道',
 ' (empty)':'（空）',
 'Videos (':'影片（',
@@ -640,9 +647,6 @@ const I18N={
 'Loading more videos...':'正在載入更多影片...',
 'Loaded {0} more videos.':'又載入了 {0} 部影片。',
 'Load failed: {0}':'載入失敗：{0}',
-'No channels found. Try the full name or a channel link.':'找不到頻道。試試完整名稱或頻道連結。',
-'Found {0} channels. Click one to load its videos.':'找到 {0} 個頻道。點擊一個載入其影片。',
-'Search failed: {0}':'搜尋失敗：{0}',
 'Load and play this video':'載入並播放此影片',
 'Video thumbnail':'影片縮圖',
 'Click to load the player':'點擊載入播放器',
@@ -650,10 +654,11 @@ const I18N={
 'Previous':'上一個',
 'Play / pause':'播放 / 暫停',
 'Next':'下一個',
+'Back 10 seconds':'後退 10 秒',
+'Forward 10 seconds':'前進 10 秒',
 'Shuffle the playlist':'隨機播放播放清單',
 'Repeat the playlist':'循環播放播放清單',
-'Sentence playback':'逐句播放',
-'📝 Sentence playback':'📝 逐句播放',
+'Sentence mode':'逐句模式',
 'Caption language':'字幕語言',
 'Copy all':'複製全部',
 'Play sentence':'播放本句',
@@ -756,7 +761,7 @@ const I18N={
 'Speech starts early by':'語音提前開始',
 'Start audio this much before the caption time (auto captions lag the real speech)':'在原字幕時間前這麼早開始播放聲音（自動字幕比真實語音落後）',
 'Speech ends early by':'語音提前結束',
-'Stop audio this much before the caption end, so the next sentence does not bleed in':'在原字幕結束前這麼早停止播放，避免下一句的開頭混入本句',
+'Stop audio this much before the caption end, so the next sentence does not bleed in':'在原字幕結束前這麼早停止播放，避免下一句的開頭混入本句；短句會自動減小此值，以免截斷最後一個詞',
 'Reset to defaults':'恢復預設',
 'Retry connection':'重新偵測連線',
 'Hide or show the playlist sidebar':'隱藏或顯示播放清單欄',
@@ -782,7 +787,7 @@ function setTrInfo(key,...args){lastTrInfo={key,args};if(trInfo)trInfo.textConte
 
 const LS_KEY='yt-local-viewer-v1';
 let playlist=[], current=-1, shuffle=false, loop=false, player=null, apiReady=false, apiLoading=false, pendingAutoplay=false;
-let channels=[], activeChannel=null, channelVideos=[], searchResults=null, chMore=false;
+let channels=[], activeChannel=null, channelVideos=[], chMore=false;
 let favorites=[];
 let recordings={};
 /* playback speed is a local playback preference (not shared state):
@@ -939,6 +944,16 @@ function parseChannelInput(raw){
   const u=parseYtUrl(raw);
   return u?raw:null;
 }
+function currentVid(){return (current>=0&&playlist[current])?playlist[current].id:null;}
+/* One visual state for "the video currently playing" across all three sidebar
+   lists. Class toggle only: re-rendering the channel list on every play() would
+   drop its scroll position and rebuild every thumbnail. */
+function syncCurrentBadge(){
+  const vid=currentVid();
+  document.querySelectorAll('#list [data-vid],#chList [data-vid],#favList [data-vid]').forEach(el=>{
+    el.classList.toggle('active',!!vid&&el.dataset.vid===vid);
+  });
+}
 function render(){
   const list=document.getElementById('list');
   list.innerHTML='';
@@ -947,7 +962,8 @@ function render(){
   }else{
     playlist.forEach((v,i)=>{
       const el=document.createElement('div');
-      el.className='item'+(i===current?' active':'');
+      el.className='item';
+      el.dataset.vid=v.id;
       const faved=favorites.some(f=>f.id===v.id);
       el.innerHTML='<img src="https://i.ytimg.com/vi/'+esc(v.id)+'/mqdefault.jpg" alt="">'+
         '<div class="meta"><div class="title" title="'+esc(v.title)+'">'+esc(v.title)+'</div><div class="sub">'+(v.duration?v.duration+' · ':'')+esc(v.id)+'</div></div>'+
@@ -976,6 +992,7 @@ function render(){
   const nowEl=document.getElementById('now');
   nowEl.textContent=has&&current>=0?t('Now playing: ')+playlist[current].title:'';
   nowEl.title=nowEl.textContent;
+  syncCurrentBadge();
 }
 function createPlayer(id){
   if(player){try{player.destroy();}catch(e){} player=null;}
@@ -1073,6 +1090,22 @@ document.getElementById('playBtn').onclick=()=>{
   if(player.getPlayerState()===YT.PlayerState.PLAYING){player.pauseVideo();return;}
   player.playVideo();
 };
+/* Jump the main video by a fixed amount. Sentence-scoped playback (shadow,
+   dictation, compare) has its own stop/unmute timers anchored to the old
+   position, so it must be torn down before seeking. */
+function seekBy(delta){
+  if(!player||!player.getCurrentTime||!player.seekTo)return;
+  stopCompare();stopDictPlayback();stopShadowPlayback();cancelCountdown();abortRecording();
+  let cur=0,dur=0;
+  try{cur=Number(player.getCurrentTime())||0;}catch(e){}
+  try{if(player.getDuration)dur=Number(player.getDuration())||0;}catch(e){}
+  let at=Math.max(0,cur+delta);
+  if(dur>0)at=Math.min(at,Math.max(0,dur-0.05));
+  try{player.seekTo(at,true);}catch(e){}
+  syncShadowPlayhead();
+}
+document.getElementById('seekBackBtn').onclick=()=>seekBy(-10);
+document.getElementById('seekFwdBtn').onclick=()=>seekBy(10);
 document.getElementById('shuffleBtn').onclick=()=>{shuffle=!shuffle;save();render();};
 document.getElementById('loopBtn').onclick=()=>{loop=!loop;save();render();};
 /* playback speed --------------------------------------------------------- */
@@ -1131,14 +1164,7 @@ function chAvatar(c){return c.thumb||'https://ui-avatars.com/api/?name='+encodeU
 
 function renderChannels(){
   const box=document.getElementById('chList');
-  let html='';
-  if(searchResults){
-    html+='<div style="padding:8px 10px;font-size:11px;color:var(--muted)">'+t('Search results - click a channel to load its videos')+'</div>';
-    searchResults.forEach(c=>{
-      html+='<div class="chan" data-search="'+esc(c.id)+'"><img src="'+esc(chAvatar(c))+'" alt=""><div class="nm">'+esc(c.name)+(c.subs?' · '+esc(c.subs):'')+'</div></div>';
-    });
-  }
-  html+='<div style="padding:12px 10px 6px;font-size:11px;color:var(--muted);border-top:1px solid var(--border)">'+t('My channels')+(channels.length?'':t(' (empty)'))+'</div>';
+  let html='<div style="padding:12px 10px 6px;font-size:11px;color:var(--muted);border-top:1px solid var(--border)">'+t('My channels')+(channels.length?'':t(' (empty)'))+'</div>';
   channels.forEach(c=>{
     html+='<div class="chan'+(activeChannel===c.id?' active':'')+'" data-ch="'+esc(c.id)+'"><img src="'+esc(chAvatar(c))+'" alt=""><div class="nm">'+esc(c.name)+'</div><button class="rm" data-rm="'+esc(c.id)+'" title="'+t('Remove')+'">✕</button></div>';
   });
@@ -1146,7 +1172,7 @@ function renderChannels(){
     html+='<div style="padding:14px 10px 6px;font-size:11px;color:var(--muted);border-top:1px solid var(--border)">'+t('Videos (')+channelVideos.length+t(') - click a thumbnail to play, click + Add to list')+'</div>';
     channelVideos.forEach((v,i)=>{
       const faved=favorites.some(f=>f.id===v.id);
-      html+='<div class="vid"><img src="'+esc(v.thumb||('https://i.ytimg.com/vi/'+v.id+'/mqdefault.jpg'))+'" alt="" data-play="'+i+'">'+
+      html+='<div class="vid" data-vid="'+esc(v.id)+'"><img src="'+esc(v.thumb||('https://i.ytimg.com/vi/'+v.id+'/mqdefault.jpg'))+'" alt="" data-play="'+i+'">'+
         '<div class="meta"><div class="t" data-play="'+i+'" title="'+esc(v.title)+'">'+esc(v.title)+'</div><div class="d">'+(v.duration?esc(v.duration)+' · ':'')+esc(v.id)+'</div>'+
         '<div class="acts"><button class="primary" data-play="'+i+'">'+t('▶ Play')+'</button><button data-add="'+i+'">'+t('+ Add to list')+'</button><button class="fav'+(faved?' on':'')+'" data-fav="'+i+'" title="'+t(faved?'Remove from favorites':'Save to favorites')+'">'+(faved?'★':'☆')+'</button></div></div></div>';
     });
@@ -1154,7 +1180,6 @@ function renderChannels(){
   }
   box.innerHTML=html;
   const moreBtn=document.getElementById('chMoreBtn');if(moreBtn)moreBtn.onclick=loadMoreChannel;
-  box.querySelectorAll('[data-search]').forEach(el=>el.onclick=()=>selectChannel(el.dataset.search,searchResults.find(c=>c.id===el.dataset.search)));
   box.querySelectorAll('[data-ch]').forEach(el=>el.onclick=e=>{
     if(e.target.dataset.rm)return;
     selectChannel(el.dataset.ch,channels.find(c=>c.id===el.dataset.ch));
@@ -1178,6 +1203,7 @@ function renderChannels(){
   box.querySelectorAll('[data-fav]').forEach(el=>el.onclick=e=>{
     e.stopPropagation();toggleFavorite(channelVideos[+el.dataset.fav]);
   });
+  syncCurrentBadge();
 }
 
 /* ---------- favorites ---------- */
@@ -1199,11 +1225,17 @@ function renderFavorites(){
   favorites.forEach((v,i)=>{
     const el=document.createElement('div');
     el.className='item';
+    el.dataset.vid=v.id;
     el.innerHTML='<img src="https://i.ytimg.com/vi/'+esc(v.id)+'/mqdefault.jpg" alt="">'+
       '<div class="meta"><div class="title" title="'+esc(v.title)+'">'+esc(v.title)+'</div><div class="sub">'+(v.duration?v.duration+' · ':'')+esc(v.id)+'</div>'+
       '<div class="acts"><button data-fplay="'+i+'">'+t('▶ Play')+'</button><button data-fadd="'+i+'">'+t('+ Add to list')+'</button></div></div>'+
       '<button class="fav on" title="'+t('Remove from favorites')+'">★</button>';
-    el.querySelector('img').onclick=()=>playFavorite(i);
+    /* Whole row is clickable like the playlist: badges/buttons keep their own
+       handlers, everything else (thumbnail, title, blank space) plays the video. */
+    el.onclick=e=>{
+      if(e.target.closest('button'))return;
+      playFavorite(i);
+    };
     el.querySelector('[data-fplay]').onclick=()=>playFavorite(i);
     const fadd=el.querySelector('[data-fadd]');
     fadd.onclick=()=>{
@@ -1214,6 +1246,7 @@ function renderFavorites(){
     el.querySelector('.fav').onclick=()=>toggleFavorite(v);
     box.appendChild(el);
   });
+  syncCurrentBadge();
 }
 function playFavorite(i){
   const v=favorites[i];if(!v)return;
@@ -1224,7 +1257,7 @@ function playFavorite(i){
 
 async function selectChannel(id,info){
   if(!needServer())return;
-  activeChannel=id;channelVideos=[];searchResults=null;chMore=false;
+  activeChannel=id;channelVideos=[];chMore=false;
   if(info&&!channels.some(c=>c.id===id))channels.push({id,name:info.name||id,thumb:info.thumb});
   save();renderChannels();
   const loadBtn=document.getElementById('chLoadBtn');
@@ -1283,20 +1316,6 @@ async function loadMoreChannel(){
   renderChannels();
 }
 
-document.getElementById('chSearchBtn').onclick=async()=>{
-  if(!needServer())return;
-  const q=document.getElementById('chSearch').value.trim();
-  if(!q)return;
-  const btn=document.getElementById('chSearchBtn');btn.disabled=true;btn.classList.add('busy');btn.textContent=t('Searching');
-  try{
-    const j=await api('/api/search?q='+encodeURIComponent(q));
-    searchResults=j.channels||[];
-    if(!searchResults.length)setHint('No channels found. Try the full name or a channel link.');
-    else setHint('Found {0} channels. Click one to load its videos.',searchResults.length);
-  }catch(e){setHint('Search failed: {0}',e.message);}
-  btn.disabled=false;btn.classList.remove('busy');btn.textContent=t('Search');
-  renderChannels();
-};
 document.getElementById('chLoadBtn').onclick=()=>{
   const raw=document.getElementById('chSearch').value.trim();
   if(!raw)return;
@@ -1306,7 +1325,7 @@ document.getElementById('chLoadBtn').onclick=()=>{
   const id=m?m[1]:valid;
   selectChannel(id,{name:id});
 };
-document.getElementById('chSearch').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('chSearchBtn').click();});
+document.getElementById('chSearch').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('chLoadBtn').click();});
 
 /* ---------- recording (per-sentence shadowing) ---------- */
 let mediaStream=null, mediaRec=null, recChunks=[], recTarget=null, recStartTs=0;
@@ -2121,15 +2140,27 @@ function normWords(s){
 /* Stop point for one sentence in Shadow/Dictation. The raw caption end equals the
    next cue's start, and the next sentence unmutes `lead` ms early — so stopping at
    the raw end plays the next sentence's opening. Pull the stop back by `tail` ms
-   and keep a floor so an aggressive setting never silences the whole sentence. */
+   and keep a floor so an aggressive setting never silences the whole sentence.
+   A fixed tail is too coarse for short captions: with the 0.6s duration floor it
+   left only 0.28s of audio and clipped the last word ("Exactly."). Ease the tail
+   off for short lines, but only where the following sentence leaves slack — dense
+   back-to-back dialogue must keep the full pull-back to stay gap/overlap free. */
 function sentenceStopAt(c){
   const t0=Number(c&&c.t)||0, d=Math.max(0.6,Number(c&&c.d)||0);
+  const lead=Math.max(0,Number(volPref.lead)||0)/1000;
   const tail=Math.max(0,Number(volPref.tail)||0)/1000;
+  let effTail=tail*Math.min(1,Math.max(0,(d-0.6)/1.4));
+  const nx=(trSentences||[]).find(x=>(Number(x.t)||0)>t0+1e-6);
+  if(nx){
+    const unmuteNext=(Number(nx.t)||0)-lead-0.02;
+    const needed=Math.max(0,t0+d-0.02-unmuteNext); // pull-back required for a clean seam
+    effTail=Math.min(tail,Math.max(effTail,needed));
+  }
   // Mirror the lead unmute's 20ms safety margin so stop lands exactly where the
   // next sentence starts sounding — no gap, no bleed. With equal lead/tail (both
   // 300ms default) the two windows are contiguous.
-  const stop=t0+d-tail-0.02;
-  const unmuteAt=t0-Math.max(0,Number(volPref.lead)||0)/1000-0.02;
+  const stop=t0+d-effTail-0.02;
+  const unmuteAt=t0-lead-0.02;
   return Math.max(stop, unmuteAt+0.25);
 }
 function voiceStartOf(c){
@@ -2217,7 +2248,6 @@ let shIdx=0, shTimer=null, shPrevVol=null, shUnmuted=false, shLeadWall=0;
    setVolume() alone does not clear YouTube's muted state. */
 function safeShadowVol(){try{const v=player.getVolume();return (typeof v==='number'&&v>0)?v:100;}catch(e){return 100;}}
 function restoreShadowVol(v){try{if(player&&player.setVolume)player.setVolume(v>0?v:100);}catch(e){}try{if(player&&player.unMute)player.unMute();}catch(e){}}
-const shPanel=document.getElementById('shadow');
 const shCaption=document.getElementById('shCaption');
 const shTakes=document.getElementById('shTakes');
 const shRecBtn=document.getElementById('shRec');
@@ -2476,6 +2506,8 @@ document.addEventListener('keydown',e=>{
       break;
     case 'ArrowRight': e.preventDefault();next();break;
     case 'ArrowLeft': e.preventDefault();prev();break;
+    case 'j': case 'J': e.preventDefault();seekBy(-10);break;
+    case 'l': case 'L': e.preventDefault();seekBy(10);break;
     case 'c': case 'C': e.preventDefault();document.getElementById('ccBtn').click();break;
     case 'f': case 'F': e.preventDefault();fsBtn.click();break;
   }

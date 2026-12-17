@@ -171,10 +171,6 @@ def channel_meta(raw):
             print(f'[yt-server] resolve channel failed: {str(e)}', flush=True)
     return raw, ''
 
-def channel_id(raw):
-    """Backwards-compatible id-only helper."""
-    return channel_meta(raw)[0]
-
 _ch_tokens = {}  # channel id -> continuation token for incremental "load more"
 
 def channel_uploads_playlist(bid):
@@ -326,29 +322,6 @@ def _text(obj):
     if 'simpleText' in obj: return obj['simpleText']
     if 'content' in obj: return obj['content']
     return ''.join(x.get('text', '') for x in obj.get('runs', []))
-
-def search_channels(q):
-    data = yt_api('search', {'query': q, 'maxResults': 12})
-    out, seen = [], set()
-    for d in walk(data):
-        for key in ('channelRenderer', 'channelLockupViewModel'):
-            c = d.get(key)
-            if not c: continue
-            if key == 'channelRenderer':
-                cid = c.get('channelId')
-                title = _text(c.get('title'))
-                subs = _text(c.get('videoCountText')) or _text(c.get('subscriberCountText'))
-                thumbs = c.get('thumbnail', {}).get('thumbnails', [])
-                thumb = ('https:' + thumbs[-1]['url']) if thumbs and thumbs[-1].get('url', '').startswith('//') else (thumbs[-1].get('url') if thumbs else '')
-            else:
-                cid = c.get('contentId')
-                title = _text(c.get('metadata', {}).get('lockupMetadataViewModel', {}).get('title'))
-                subs = ''
-                thumbs = c.get('contentImage', {}).get('thumbnailViewModel', {}).get('image', {}).get('sources', [])
-                thumb = thumbs[0].get('url', '') if thumbs else ''
-            if cid and cid.startswith('UC') and cid not in seen:
-                seen.add(cid); out.append({'id': cid, 'name': title, 'subs': subs, 'thumb': thumb})
-    return out
 
 STATE_FILE = os.path.join(ROOT, 'viewer-state.json')
 REC_DIR = os.path.join(ROOT, 'recordings')
@@ -513,13 +486,6 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             try:
                 cid, name = channel_meta(raw)
                 self._json({'ok': True, 'channel': cid, 'channelName': name})
-            except Exception as e:
-                self._json({'ok': False, 'error': str(e)}, 500)
-            return
-        if parsed.path == '/api/search':
-            q = params.get('q', [''])[0]
-            try:
-                self._json({'ok': True, 'channels': search_channels(q)})
             except Exception as e:
                 self._json({'ok': False, 'error': str(e)}, 500)
             return
