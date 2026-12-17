@@ -29,7 +29,6 @@ header h1{font-size:17px;margin:0;font-weight:600;display:flex;align-items:cente
 main{display:flex;flex:1;min-height:0}
 aside{width:360px;border-right:1px solid var(--border);display:flex;flex-direction:column;background:var(--panel)}
 body.aside-hidden aside{display:none}
-/* Fixed header toggle: always in one place, even when the list is hidden. */
 header .aside-toggle{flex:none;width:34px;height:34px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid var(--border);background:var(--panel2);color:var(--text);font-size:16px;line-height:1;transition:background .15s,color .15s,border-color .15s}
 header .aside-toggle:hover,header .aside-toggle.active{border-color:var(--accent);color:var(--accent)}
 header .aside-toggle.active{background:rgba(255,74,74,.12)}
@@ -77,8 +76,7 @@ button.busy{opacity:.7;cursor:progress}
 .chan{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:8px;cursor:pointer;font-size:12px}
 .chan:hover{background:var(--panel2)}
 .chan.active{background:var(--panel2);box-shadow:inset 3px 0 0 var(--accent)}
-/* Every channel uses the same local initial badge - no external avatar service,
-   no mix of real thumbnails and letter placeholders. */
+/* all channels: one local initial badge, no avatar service */
 .chan .ch-av{width:34px;height:34px;border-radius:50%;background:#333;color:#fff;flex:none;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;line-height:1}
 .chan .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chan .rm{opacity:0;color:var(--muted);background:none;border:none;font-size:11px;padding:3px 5px}
@@ -95,11 +93,7 @@ button.busy{opacity:.7;cursor:progress}
 .vid .acts button{font-size:10px;padding:4px 8px}
 .load-more{display:block;width:calc(100% - 18px);margin:10px 9px 6px;padding:9px;font-size:12px;color:var(--accent);background:var(--panel2);border:1px solid var(--border);border-radius:8px;cursor:pointer}
 .load-more:hover{border-color:var(--accent)}
-/* The caption/status change at the end of a sentence can cross the scroll threshold
-   for one frame, flashing a 9px scrollbar thumb on the right ("white edge") and
-   nudging centered content sideways. fitStage() already sizes the player to fit, so
-   the stage never needs a visible scrollbar — hide it (scrolling by wheel/touch still
-   works as a fallback). */
+/* hide stage scrollbar: it flashes for one frame at sentence end; fitStage() sizes to fit */
 section.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;padding:20px;min-width:0;min-height:0;overflow-y:auto;scrollbar-width:none;position:relative}
 .msgmask{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:30;background:rgba(10,10,12,.66);padding:20px;backdrop-filter:blur(2px)}
 .msgmask.open{display:flex}
@@ -134,11 +128,8 @@ header .lang-sel{flex:none;font-family:inherit;font-size:12px;padding:6px 10px;b
 header .lang-sel:hover{border-color:var(--accent2)}
 .ctrl-btn{width:40px;height:40px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;flex:none}
 .ctrl-btn.main{background:var(--accent);border-color:var(--accent);color:#fff;width:48px;height:48px}
-/* Keep the ±10s pair compact so the control bar stays on one line down to ~1000px;
-   a second row changes .controls height and fitStage() would shrink the player. */
+/* compact pair: a second row changes .controls height and fitStage() shrinks the player */
 .controls .seek-btn{padding:5px 6px;font-size:11px;flex:none}
-/* Sentence mode is the app's one core feature: a filled, glowing icon toggle at
-   the far right of the bar. When open it goes transparent with a red outline/glow. */
 .controls #ccBtn{
   margin-left:auto;flex:none;background:var(--accent);border-color:var(--accent);color:#fff;
   width:40px;height:40px;padding:0;border-radius:50%;
@@ -152,17 +143,13 @@ header .lang-sel:hover{border-color:var(--accent2)}
 .controls .rate-sel:hover{border-color:#55555f}
 .transcript{width:100%;max-width:960px;display:none;flex-direction:column;margin-top:12px;border:1px solid var(--border);border-radius:10px;background:var(--panel);overflow:hidden;flex:none}
 .transcript.open{display:flex}
-/* when captions are open, keep the player and the panel on screen together */
 .stage.with-transcript{padding:10px 20px}
 .stage.with-transcript .player-wrap,.stage.with-transcript .placeholder{width:var(--player-w,min(100%,calc((100vh - 528px) * 16 / 9)))}
-/* keep the empty-state block on its 16:9 ratio instead of letting its text force height */
+/* 16:9 placeholder: text must not force height */
 .stage.with-transcript .placeholder{min-height:0;overflow:hidden}
 .stage.with-transcript .controls{margin-top:8px}
 .stage.with-transcript .transcript{margin-top:8px}
-/* Fixed row height + reserved slots: the status text appears/disappears and the
-   play button flips Stop/Play at each sentence boundary. Letting those change the
-   row height re-runs fitStage(), which resizes the player and shifts the whole
-   centered block up/down a few pixels. Reserve the space so the panel is stable. */
+/* fixed row height: status text / Stop↔Play must not re-run fitStage() and shift the player */
 .tr-head{display:flex;align-items:center;gap:8px;padding:9px 12px;border-top:1px solid var(--border);flex:none;height:46px;box-sizing:border-box}
 .tr-head select{background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:6px;font-size:11px;padding:4px 7px;outline:none;font-family:inherit}
 .tr-head .tr-info{font-size:11px;line-height:15px;min-height:15px;color:var(--muted);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -172,7 +159,6 @@ header .lang-sel:hover{border-color:var(--accent2)}
 .tr-head .dict-prog{font-family:ui-monospace,monospace;font-size:12px;color:var(--text);width:52px;text-align:center;background:var(--panel2);border:1px solid var(--border);border-radius:5px;padding:4px 2px;appearance:textfield;-moz-appearance:textfield}
 .tr-head .dict-prog::-webkit-inner-spin-button,.tr-head .dict-prog::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .tr-head .dict-prog:focus{outline:none;border-color:#4aa589}
-/* recording volume settings */
 .dict-actions button.vol-btn{flex:none;font-size:13px;padding:5px 9px;line-height:1}
 .vol-pop{position:fixed;z-index:120;width:290px;background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:14px;box-shadow:0 12px 40px rgba(0,0,0,.55);display:none}
 .vol-pop.open{display:block}
@@ -183,14 +169,11 @@ header .lang-sel:hover{border-color:var(--accent2)}
 .vol-row input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}
 .vol-pop .vol-reset{font-size:11px;padding:5px 9px}
 .tr-head .dict-prog-total{font-family:ui-monospace,monospace;font-size:12px;color:var(--muted);white-space:nowrap}
-/* sentence playback sub-tabs: Recording | Dictation */
 .tr-tabs{display:flex;gap:4px;padding:8px 12px 0;border-bottom:1px solid var(--border);flex:none}
 .tr-tabs .tr-tab{padding:6px 14px;font-size:12px;color:var(--muted);cursor:pointer;border:1px solid transparent;border-bottom:none;border-radius:7px 7px 0 0;user-select:none}
 .tr-tabs .tr-tab:hover{color:var(--text)}
 .tr-tabs .tr-tab.active{color:var(--text);background:var(--panel2);border-color:var(--border);margin-bottom:-1px;padding-bottom:7px}
-/* dictation mode */
-/* Height follows the content (no inner scrollbar when a result is shown), with
-   the 260px baseline keeping the layout steady and a cap as a last resort. */
+/* 260px baseline keeps layout steady; cap as last resort */
 .dict{display:flex;flex-direction:column;flex:none;min-height:260px;max-height:min(55vh,460px)}
 .dict-main{display:flex;flex-direction:column;gap:9px;padding:12px;flex:1;min-height:0;overflow-y:auto}
 .dict-label{font-size:12px;color:var(--muted)}
@@ -204,7 +187,6 @@ header .lang-sel:hover{border-color:var(--accent2)}
 .dict-result .bad{color:#ff8a8a;text-decoration:underline;text-decoration-color:#a44}
 .dict-result .miss{color:#ff8a8a;opacity:.75}
 .dict-result .score{display:inline-block;margin-left:10px;padding:2px 9px;border-radius:10px;background:var(--panel2);font-size:11px;font-family:ui-monospace,monospace}
-/* shadowing (step-by-step) mode for the Recording tab */
 .shadow{display:flex;flex-direction:column;flex:none;min-height:260px;max-height:min(55vh,460px)}
 .sh-caption{font-size:15px;line-height:1.7;padding:16px;background:var(--panel2);border:1px solid var(--border);border-radius:8px;color:var(--text);height:92px;flex:none;overflow-y:auto}
 .sh-caption .ts{display:block;font-family:ui-monospace,monospace;font-size:11px;color:var(--muted);margin-bottom:6px}
@@ -217,15 +199,13 @@ header .lang-sel:hover{border-color:var(--accent2)}
 .sh-takes .tk-del{font-size:11px;line-height:1;padding:3px 5px;border-radius:6px;background:none;border:1px solid transparent;color:var(--muted);cursor:pointer}
 .sh-takes .tk-del:hover{color:#ff8a8a;border-color:#7a3b3b;background:rgba(255,138,138,.08)}
 .sh-takes .hint{font-size:11px;color:var(--muted)}
-/* Status bar: four distinct areas - connection state, architecture note,
-   shortcuts, version. Thin rules + different color weights keep them apart. */
+/* status bar: 4 areas, separated by rules */
 footer{padding:10px 20px;border-top:1px solid var(--border);font-size:11px;color:var(--muted);display:flex;align-items:center;gap:12px;flex-wrap:wrap;line-height:1.6}
 footer .f-sep{width:1px;height:12px;background:var(--border2);flex:none}
 footer .f-sep-right{margin-left:auto}
 footer .f-about{color:#8b8b96}
 footer .f-keys{color:#c9c9d2}
 footer #verTag{font-family:ui-monospace,monospace;font-size:10px;color:var(--text);border:1px solid var(--border2);border-radius:20px;padding:2px 9px;flex:none}
-/* connection overlay */
 .netmask{position:fixed;inset:0;background:transparent;display:none;align-items:center;justify-content:center;z-index:200;padding:24px}
 .netmask.open{display:flex}
 .netmask-card{width:50vw;max-width:640px;min-width:300px;text-align:center;color:var(--text);background:rgba(24,24,28,.82);border:1px solid var(--border);border-radius:14px;padding:28px 24px;box-shadow:0 16px 56px rgba(0,0,0,.55)}
@@ -256,9 +236,7 @@ footer #verTag{font-family:ui-monospace,monospace;font-size:10px;color:var(--tex
 ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:#3a3a45;border-radius:9px;border:2px solid transparent;background-clip:padding-box}
 ::-webkit-scrollbar-thumb:hover{background:#55555f;background-clip:padding-box}
-/* No visible scrollbar on the stage: a one-frame scroll-threshold crossing at the
-   end of a sentence otherwise flashes a thumb on the right edge. Wheel/touch scroll
-   still works, and fitStage() keeps content inside the viewport. */
+/* hide stage scrollbar: it flashes for one frame at sentence end */
 section.stage::-webkit-scrollbar{display:none}
 </style>
 </head>
@@ -401,7 +379,7 @@ section.stage::-webkit-scrollbar{display:none}
     </div>
   </section>
 </main>
-<footer><span class="badge conn st-check" id="connBadge" data-i18n-title="Click to recheck the YouTube connection" title="Click to recheck the YouTube connection"><span class="dot"></span><span id="connText" data-i18n="Checking connection...">Checking connection...</span></span><i class="f-sep"></i><span class="f-about" data-i18n="Playback via the official YouTube iframe · Channel data proxied by the local server · Data stays on this machine">Playback via the official YouTube iframe · Channel data proxied by the local server · Data stays on this machine</span><i class="f-sep"></i><span class="f-keys" data-i18n="Shortcuts: Space play/pause · ←/→ previous/next · C sentence playback · F fullscreen · Esc close">Shortcuts: Space play/pause · ←/→ previous/next · C sentence playback · F fullscreen · Esc close</span><i class="f-sep f-sep-right"></i><span id="verTag">v1.3.0</span></footer>
+<footer><span class="badge conn st-check" id="connBadge" data-i18n-title="Click to recheck the YouTube connection" title="Click to recheck the YouTube connection"><span class="dot"></span><span id="connText" data-i18n="Checking connection...">Checking connection...</span></span><i class="f-sep"></i><span class="f-about" data-i18n="YouTube iframe + local server · your data stays on this machine">YouTube iframe + local server · your data stays on this machine</span><i class="f-sep"></i><span class="f-keys" data-i18n="Shortcuts: Space play/pause · ←/→ prev/next · J/L ±10s · C sentence mode · F fullscreen · Esc close">Shortcuts: Space play/pause · ←/→ prev/next · J/L ±10s · C sentence mode · F fullscreen · Esc close</span><i class="f-sep f-sep-right"></i><span id="verTag">v1.3.0</span></footer>
 
 <div class="vol-pop" id="volPop" role="dialog" aria-label="Recording volume settings">
   <h3 data-i18n="Recording volume settings">Recording volume settings</h3>
@@ -437,7 +415,6 @@ section.stage::-webkit-scrollbar{display:none}
 </div>
 
 <script>
-/* ---------- i18n: English / Simplified Chinese / Traditional Chinese ---------- */
 const I18N={
 'zh-CN':{
 'Local YouTube Viewer':'本地 YouTube 播放器',
@@ -560,8 +537,8 @@ const I18N={
 'Pick a video first':'请先选择一个视频',
 'Copy failed: {0}':'复制失败：{0}',
 'Fullscreen failed: {0}':'全屏失败：{0}',
-'Playback via the official YouTube iframe · Channel data proxied by the local server · Data stays on this machine':'播放由 YouTube 官方 iframe 提供 · 频道数据经本机服务代理 · 数据仅保存在本机',
-'Shortcuts: Space play/pause · ←/→ previous/next · C sentence playback · F fullscreen · Esc close':'快捷键：空格 播放/暂停 · ←/→ 上一条/下一条 · C 逐句播放 · F 全屏 · Esc 关闭',
+'YouTube iframe + local server · your data stays on this machine':'YouTube 播放 + 本机服务 · 数据只留在这台机器',
+'Shortcuts: Space play/pause · ←/→ prev/next · J/L ±10s · C sentence mode · F fullscreen · Esc close':'快捷键：空格 播放/暂停 · ←/→ 上一条/下一条 · J/L ±10秒 · C 逐句模式 · F 全屏 · Esc 关闭',
 'Channel features need the local server. Open the page via start-youtube-viewer.bat.':'频道功能需要本地服务。请通过 start-youtube-viewer.bat 打开页面。',
 'Local file mode':'本地文件模式',
 'Open the page via start-youtube-viewer.bat':'请通过 start-youtube-viewer.bat 打开页面',
@@ -728,8 +705,8 @@ const I18N={
 'Pick a video first':'請先選擇一個影片',
 'Copy failed: {0}':'複製失敗：{0}',
 'Fullscreen failed: {0}':'全螢幕失敗：{0}',
-'Playback via the official YouTube iframe · Channel data proxied by the local server · Data stays on this machine':'播放由 YouTube 官方 iframe 提供 · 頻道資料經本機服務代理 · 資料僅保存在本機',
-'Shortcuts: Space play/pause · ←/→ previous/next · C sentence playback · F fullscreen · Esc close':'快捷鍵：空白鍵 播放/暫停 · ←/→ 上一則/下一則 · C 逐句播放 · F 全螢幕 · Esc 關閉',
+'YouTube iframe + local server · your data stays on this machine':'YouTube 播放 + 本機服務 · 資料只留在這台機器',
+'Shortcuts: Space play/pause · ←/→ prev/next · J/L ±10s · C sentence mode · F fullscreen · Esc close':'快捷鍵：空白鍵 播放/暫停 · ←/→ 上一則/下一則 · J/L ±10秒 · C 逐句模式 · F 全螢幕 · Esc 關閉',
 'Channel features need the local server. Open the page via start-youtube-viewer.bat.':'頻道功能需要本機服務。請透過 start-youtube-viewer.bat 開啟頁面。',
 'Local file mode':'本機檔案模式',
 'Open the page via start-youtube-viewer.bat':'請透過 start-youtube-viewer.bat 開啟頁面',
@@ -798,17 +775,11 @@ let playlist=[], current=-1, shuffle=false, loop=false, player=null, apiReady=fa
 let channels=[], activeChannel=null, channelVideos=[], chMore=false;
 let favorites=[];
 let recordings={};
-/* playback speed is a local playback preference (not shared state):
-   sharing it across tabs would overwrite the temporary 1x used during compare */
+/* speed is local: sharing it would clobber compare's temporary 1x */
 const SPEEDS=[0.25,0.5,0.75,1,1.25,1.5,1.75,2];
 let playbackRate=1;
 try{const r=parseFloat(localStorage.getItem('yt-viewer-rate'));if(SPEEDS.includes(r))playbackRate=r;}catch(e){}
-/* recording playback volumes are local playback preferences (not shared state):
-   orig = YouTube volume during Compare (0-100), rec = your take during Compare (0-1),
-   solo = your take played alone (0-1), lead = how early (ms) to unmute before a
-   caption's timestamp (auto captions lag the real speech), tail = how early (ms) to
-   stop before the caption end so the next sentence does not bleed in. Defaults: previous
-   hardcoded values, plus 300 ms each of speech-lead / speech-end compensation. */
+/* local volumes; lead/tail (ms) offset captions lagging speech / running into the next sentence */
 const VOL_KEY='yt-viewer-vol';
 const VOL_DEF={orig:70,rec:0.22,solo:0.9,lead:300,tail:300};
 let volPref={...VOL_DEF};
@@ -860,10 +831,9 @@ async function initState(){
 }
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function api(path){return fetch(path).then(r=>r.json().then(j=>{if(!r.ok||j.ok===false)throw new Error(j.error||('HTTP '+r.status));return j;}));}
-/* ---------- in-page message overlay (replaces blocking browser alerts) ---------- */
 const msgMask=document.getElementById('msgMask'), msgMaskText=document.getElementById('msgMaskText'), msgMaskHint=document.getElementById('msgMaskHint');
 const msgOk=document.getElementById('msgMaskOk'), msgCancel=document.getElementById('msgMaskCancel');
-/* each alert key maps to a short "what to do next" hint, shown under the message */
+/* alert key -> short hint under the message */
 const MSG_HINT={
   'Channel features need the local server. Open the page via start-youtube-viewer.bat.':'Close this tab, double-click start-youtube-viewer.bat, then open the address it prints (http://127.0.0.1:8765).',
   'Fullscreen failed: {0}':'Click once on the video area, then press F or the fullscreen button to try again.',
@@ -893,7 +863,7 @@ function openMsg(key,args,confirmMode){
   msgOk.focus();
 }
 function showMsg(key,...args){openMsg(key,args,false);}
-/* replace blocking confirm(): resolves true on OK, false on Cancel/Esc/backdrop */
+/* confirm() replacement: true on OK, false on Cancel/Esc/backdrop */
 function askMsg(key,...args){
   return new Promise(resolve=>{
     msgResolve=resolve;
@@ -914,8 +884,7 @@ function needServer(){
   return true;
 }
 
-/* ---------- playlist ---------- */
-/* Only official YouTube domains are accepted. Other sites are rejected. */
+/* official YouTube domains only */
 const YT_HOSTS=['youtube.com','www.youtube.com','m.youtube.com','music.youtube.com','youtu.be','www.youtu.be','youtube-nocookie.com','www.youtube-nocookie.com'];
 function isYtHost(h){
   h=String(h||'').toLowerCase().replace(/^\./,'');
@@ -953,9 +922,7 @@ function parseChannelInput(raw){
   return u?raw:null;
 }
 function currentVid(){return (current>=0&&playlist[current])?playlist[current].id:null;}
-/* One visual state for "the video currently playing" across all three sidebar
-   lists. Class toggle only: re-rendering the channel list on every play() would
-   drop its scroll position and rebuild every thumbnail. */
+/* class toggle only: re-rendering channels would lose scroll position */
 function syncCurrentBadge(){
   const vid=currentVid();
   document.querySelectorAll('#list [data-vid],#chList [data-vid],#favList [data-vid]').forEach(el=>{
@@ -1026,7 +993,7 @@ function createPlayer(id){
     }
   });
 }
-/* The iframe API script (about 500 KB) is loaded only on the first explicit play action. */
+/* iframe API (~500KB) loads on first play only */
 function ensurePlayer(id,autoplay){
   if(!id)return;
   if(autoplay)pendingAutoplay=true;
@@ -1045,8 +1012,7 @@ function ensurePlayer(id,autoplay){
   try{same=player.getVideoData&&player.getVideoData().video_id===id;}catch(e){}
   if(same){if(autoplay)player.playVideo();}
   else{
-    // cueVideoById loads without playing: a remote state change in another tab
-    // updates the video here without suddenly starting audio.
+// cueVideoById: a remote state change shouldn't start audio
     if(autoplay)player.loadVideoById(id);
     else{try{player.cueVideoById(id);}catch(e){player.loadVideoById(id);}}
     // loadVideoById/cueVideoById reset playback rate to 1x; reapply after it settles
@@ -1098,9 +1064,7 @@ document.getElementById('playBtn').onclick=()=>{
   if(player.getPlayerState()===YT.PlayerState.PLAYING){player.pauseVideo();return;}
   player.playVideo();
 };
-/* Jump the main video by a fixed amount. Sentence-scoped playback (shadow,
-   dictation, compare) has its own stop/unmute timers anchored to the old
-   position, so it must be torn down before seeking. */
+/* sentence playback timers are anchored to the old position; tear them down first */
 function seekBy(delta){
   if(!player||!player.getCurrentTime||!player.seekTo)return;
   stopCompare();stopDictPlayback();stopShadowPlayback();cancelCountdown();abortRecording();
@@ -1116,7 +1080,6 @@ document.getElementById('seekBackBtn').onclick=()=>seekBy(-10);
 document.getElementById('seekFwdBtn').onclick=()=>seekBy(10);
 document.getElementById('shuffleBtn').onclick=()=>{shuffle=!shuffle;save();render();};
 document.getElementById('loopBtn').onclick=()=>{loop=!loop;save();render();};
-/* playback speed --------------------------------------------------------- */
 const rateSel=document.getElementById('rateSel');
 rateSel.value=String(playbackRate);
 function applyRate(r,persist){
@@ -1139,8 +1102,7 @@ document.addEventListener('fullscreenchange',()=>{
   fsBtn.textContent=on?t('⛶ Exit fullscreen'):t('⛶ Fullscreen');
   fsBtn.classList.toggle('active',on);
 });
-/* Collapsible playlist sidebar. Purely a local view preference (like playback
-   speed) — never part of the shared state, so it won't affect other browsers. */
+/* local view preference, not shared state */
 const ASIDE_KEY='yt-viewer-aside-hidden';
 let asideHidden=false;
 try{asideHidden=localStorage.getItem(ASIDE_KEY)==='1';}catch(e){}
@@ -1162,7 +1124,6 @@ document.getElementById('asideBtn').onclick=()=>{
 applyAside();
 document.getElementById('input').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();document.getElementById('addBtn').click();}});
 
-/* ---------- channel ---------- */
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
   document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===t));
   document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+t.dataset.panel));
@@ -1214,7 +1175,6 @@ function renderChannels(){
   syncCurrentBadge();
 }
 
-/* ---------- favorites ---------- */
 function toggleFavorite(v){
   if(!v||!v.id)return;
   const i=favorites.findIndex(f=>f.id===v.id);
@@ -1238,8 +1198,7 @@ function renderFavorites(){
       '<div class="meta"><div class="title" title="'+esc(v.title)+'">'+esc(v.title)+'</div><div class="sub">'+(v.duration?v.duration+' · ':'')+esc(v.id)+'</div>'+
       '<div class="acts"><button data-fplay="'+i+'">'+t('▶ Play')+'</button><button data-fadd="'+i+'">'+t('+ Add to list')+'</button></div></div>'+
       '<button class="fav on" title="'+t('Remove from favorites')+'">★</button>';
-    /* Whole row is clickable like the playlist: badges/buttons keep their own
-       handlers, everything else (thumbnail, title, blank space) plays the video. */
+/* whole row plays; buttons keep their own handlers */
     el.onclick=e=>{
       if(e.target.closest('button'))return;
       playFavorite(i);
@@ -1274,8 +1233,7 @@ async function selectChannel(id,info){
   try{
     const j=await api('/api/videos?id='+encodeURIComponent(id)+'&pages=2');
     channelVideos=j.videos||[];chMore=!!j.more;
-    // A pasted URL/@handle would otherwise be stored as the channel name; use
-    // the real title resolved from the channel page so the sidebar reads clean.
+// pasted URL/@handle isn't a name; use the channel page's title
     if(j.channelName){
       const c=channels.find(x=>x.id===id);
       if(c&&c.name!==j.channelName){c.name=j.channelName;save();}
@@ -1289,8 +1247,7 @@ async function selectChannel(id,info){
   renderChannels();
 }
 
-/* Older saved channels may still show a pasted URL/@handle as their name.
-   Resolve those labels from the channel page's title in the background. */
+/* heal older saved names that are still URLs/@handles */
 async function healChannelNames(){
   if(location.protocol==='file:'||!channels.length)return;
   const looksLink=s=>/^https?:\/\//i.test(s||'')||/^@/.test(s||'');
@@ -1335,29 +1292,22 @@ document.getElementById('chLoadBtn').onclick=()=>{
 };
 document.getElementById('chSearch').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('chLoadBtn').click();});
 
-/* ---------- recording (per-sentence shadowing) ---------- */
 let mediaStream=null, mediaRec=null, recChunks=[], recTarget=null, recStartTs=0;
 let recPending=-1, recCount=0, recCountTimer=null;
 let cmpAudio=null, cmpPending=null, cmpTimer=null, cmpStarted=false, origVolume=null, origRate=null;
 let soloAudio=null, soloOnEnd=null, soloRecId=null;  // recording played on its own (no original video)
-/* solo playback volume comes from volPref.solo (local setting) */
 const audioCache={}; // recId -> HTMLAudioElement (blob url)
 const audioLead={};  // recId -> seconds of leading silence to skip so speech starts on time
 let leadCtx=null;    // shared AudioContext for lead-silence detection
 let audioReqSeq=0;   // invalidates stale getAudio() awaits when play/stop is clicked again
 function dropAudio(id){
-  // Revoke the blob URL before dropping the element so the decoded audio buffer
-  // can be reclaimed instead of living until the tab closes.
+// revoke blob URL so the decoded buffer can be freed
   const a=audioCache[id];
   if(a){try{if(a.src&&a.src.startsWith('blob:'))URL.revokeObjectURL(a.src);}catch(e){}}
   delete audioCache[id];delete audioLead[id];
 }
 
-/* Find the leading silence in a recording (reaction time before the user starts
-   speaking). Shadowing starts recording after a 3s countdown, so most takes begin
-   with 0.5-1.2s of silence — playing from 0 made the take lag the original. Decode
-   the samples and return the first point where speech energy begins (minus a tiny
-   pre-roll so no onset is clipped). Falls back to 0 if decoding is unavailable. */
+/* leading silence = reaction gap; skip it on compare so speech lines up with the original */
 async function detectLeadSeconds(blob){
   try{
     const AC=window.AudioContext||window.webkitAudioContext;
@@ -1389,8 +1339,7 @@ function hashId(str){
 }
 function trLang(){return trLangSel.value||'default';}
 
-/* Give every take a stable per-sentence number so deleting one never renumbers
-   the others. Old takes that have no `no` yet are migrated once (by record time). */
+/* stable number per sentence: deleting one must not renumber the others */
 function ensureRecNumbers(){
   const groups={};
   Object.entries(recordings).forEach(([id,r])=>{
@@ -1419,8 +1368,7 @@ function cancelCountdown(){
   if(recCountTimer){clearInterval(recCountTimer);recCountTimer=null;}
   recPending=-1;recCount=0;
 }
-/* Release the microphone once nothing is recording/counting down, so the browser
-   mic indicator does not stay on for the whole session after the first take. */
+/* release mic when idle so the indicator doesn't stay on */
 function releaseMic(){
   if(!mediaStream)return;
   try{mediaStream.getTracks().forEach(t=>t.stop());}catch(e){}
@@ -1429,8 +1377,7 @@ function releaseMic(){
 function maybeReleaseMic(){
   if(recTarget===null&&recPending<0&&!(mediaRec&&mediaRec.state!=='inactive'))releaseMic();
 }
-/* Discard an in-progress take and stop the stream (context change: sentence
-   navigation, video switch, caption reload, closing the transcript). */
+/* discard in-progress take on context change */
 function abortRecording(){
   if(recTarget!==null){
     if(mediaRec&&mediaRec.state!=='inactive'){try{mediaRec.onstop=null;}catch(e){}mediaRec.stop();}
@@ -1547,14 +1494,12 @@ async function getAudio(id){
   const blob=await r.blob();
   const a=new Audio(URL.createObjectURL(blob));
   audioCache[id]=a;
-  // detect leading silence once and cache it: skip it on compare so the first
-  // spoken word lines up with the original's first word (not the reaction gap)
+// cache the reaction gap so speech starts at voiceStart
   try{audioLead[id]=await detectLeadSeconds(blob);}catch(e){audioLead[id]=0;}
   return a;
 }
 
-/* the single "Play recording" button doubles as pause/resume, like the main player.
-   Keep its label in data-i18n so switching language re-renders the current state. */
+/* one button doubles as pause/resume; keep label in data-i18n */
 function setSoloBtn(key){
   const b=document.getElementById('shRecPlay');
   if(!b)return;
@@ -1571,8 +1516,7 @@ function stopSoloRecording(){
   if(soloOnEnd){try{soloOnEnd();}catch(e){}soloOnEnd=null;}
   setSoloBtn('▶ Play recording');
 }
-/* play only the user's latest take — no YouTube original, no video clock involvement.
-   Repeated clicks on the same take toggle pause/resume instead of restarting. */
+/* latest take only, no original; repeat clicks toggle pause */
 function toggleSoloRecording(id){
   if(soloAudio&&soloRecId===id){
     if(!soloAudio.paused){                       // playing -> pause, keep position
@@ -1596,9 +1540,7 @@ async function playRecordingOnly(id){
   stopCompare();
   stopShadowPlayback();
   const seq=++audioReqSeq;
-  /* Park the video on this sentence (same anchor Compare uses: the first spoken
-     word) but keep it paused — the picture and subtitle line up, while only the
-     recording makes sound. No lead-in/playback here: we don't want the original. */
+/* park on the first spoken word, paused; no lead-in, no original */
   const rec=recordings[id];
   if(player&&apiReady){
     const sc=trSentences.find(c=>Math.abs(c.t-rec.t)<0.015);
@@ -1630,7 +1572,7 @@ function stopCompare(){
   cmpStarted=false;
   if(cmpAudio){try{cmpAudio.pause();cmpAudio.currentTime=0;}catch(e){}cmpAudio=null;}
   if(origVolume!==null&&player&&player.setVolume){try{player.setVolume(origVolume);}catch(e){}origVolume=null;}
-  /* restore the user's speed after compare forced 1x (original + recording share one timeline) */
+/* restore the user's speed after compare forced 1x (original + recording share one timeline) */
   if(origRate!==null&&player&&player.setPlaybackRate){try{player.setPlaybackRate(origRate);}catch(e){}origRate=null;}
   document.getElementById('playBtn').textContent=(player&&player.getPlayerState&&player.getPlayerState()===1)?'⏸':'▶';
 }
@@ -1643,14 +1585,11 @@ async function playCompare(id){
     current=playlist.length-1;save();render();
   }
   stopCompare();
-  // Compare must own the playhead alone: a running shadow/dictation timer would
-  // restore volume or pause the video mid-compare (its stopAt/unmuteAt still point
-  // at the old sentence). Stop both before starting.
+// stop shadow/dictation timers: they'd restore volume or pause mid-compare
   stopShadowPlayback();
   stopDictPlayback();
   const seq=++audioReqSeq;
-  /* balance the two tracks: keep the original clearly audible as the reference
-     bed, with your take sitting under it so neither voice masks the other. */
+/* original as reference bed, take underneath */
   const ORIG_VOL=volPref.orig;   // YouTube original during compare, 0-100 (0 while lead-in buffers)
   const REC_VOL=volPref.rec;     // your recording (HTMLAudioElement.volume, 0-1)
   let a;
@@ -1658,25 +1597,18 @@ async function playCompare(id){
   if(seq!==audioReqSeq)return;
   cmpAudio=a;
   try{a.volume=REC_VOL;}catch(e){}
-  // Same guard as shadow/dictation: a player still muted from a previous lead-in
-  // reports getVolume()===0; remember that and stopCompare() would restore silence.
+// muted lead-in reports getVolume()===0; remember it for stopCompare()
   origVolume=safeShadowVol();
-  /* compare must run at 1x: your recording was made at natural speed, so a slowed
-     original would drift out of sync. The user's speed is restored in stopCompare(). */
+/* 1x: a slowed original would drift from the natural-speed take */
   try{origRate=player.getPlaybackRate?player.getPlaybackRate():playbackRate;}catch(e){origRate=playbackRate;}
   try{if(player.setPlaybackRate)player.setPlaybackRate(1);}catch(e){}
   cmpPending={id,t:rec.t,d:rec.d,dur:rec.dur};
   cmpStarted=false;
   if(player.getPlayerState&&player.getPlayerState()===1)player.pauseVideo();
-  // align the take with the first SPOKEN word, not the raw cue start: a sentence may
-  // open with [laughter]/[music]/>> that the speaker never reads aloud.
+// align to first spoken word, not [laughter]/[music]/>> cue start
   const sc=trSentences.find(c=>Math.abs(c.t-rec.t)<0.015);
   const voiceStart=voiceStartOf(sc||{t:rec.t,d:rec.d,text:''});
-  /* Muted lead-in, same trick as dictation/shadow: seek a little before the cue and
-     keep the video silent until playback actually reaches voiceStart. YouTube snaps
-     seekTo to a keyframe and buffers, so the PLAYING event alone is too early. Use the
-     video clock as the single source of truth: at voiceStart, restore the lowered
-     volume and start the take together, so both voices begin on the first word. */
+/* muted lead-in: seek early, unmute and start the take on the video clock */
   const lead=Math.min(0.7,voiceStart), startAt=Math.max(0,voiceStart-lead);
   try{player.setVolume(lead>0?0:ORIG_VOL);}catch(e){}
   player.seekTo(startAt,true);
@@ -1703,24 +1635,19 @@ async function playCompare(id){
     cmpLastT=t;
     // the video really reached the first spoken word: unmute and start the take NOW
     if(t>=voiceStart-0.02)startTake();
-    // safety net: only if the video never played at all (clock frozen, e.g. blocked
-    // by the network overlay) — start the take so the button still produces sound.
-    // A playing-but-buffering video keeps cmpClockMoved true, so sync is preserved.
+// if the clock never moved, start the take anyway
     if(!cmpStarted&&!cmpClockMoved&&Date.now()-cmpStartWall>1500)startTake();
     if(t>=stopAt){
-      // pause FIRST, then restore volume: restoring volume while the video keeps
-      // playing made the original jump back to full volume right after the compare
+// pause FIRST, then restore volume: restoring volume while the video keeps playing made the original jump back to full volume right after the compare
       try{player.pauseVideo();}catch(e){}
       stopCompare();
     }
   },60);
 }
 
-/* PLAYING no longer starts the recording. It fires before seek+buffer settles, which
-   made the take lag. playCompare()'s timer starts it off the video clock instead. */
+/* PLAYING fires before seek+buffer settles; start the take off the video clock instead */
 function onPlayingStart(){}
 
-/* ---------- transcript (captions with timestamps) ---------- */
 let trOpen=false, trCues=[], trSentences=[], trVid=null, trTick=null;
 let mainWasPlaying=false;  // was the main video playing when the sentence panel opened
 const trPanel=document.getElementById('transcript');
@@ -1728,9 +1655,7 @@ const trLangSel=document.getElementById('trLang');
 const trInfo=document.getElementById('trInfo');
 function fmtTime(s){s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
 
-/* Split captions into complete sentences. Auto-generated cues often hold several
-   sentences in one cue, so also split INSIDE a cue and estimate each sentence's
-   time from its character position in that cue. */
+/* split inside cues too: auto captions pack several sentences into one; estimate time by char position */
 const ABBREV_RE=/^(?:Mr|Mrs|Ms|Dr|Prof|Sr|Jr|St|vs|etc|No|e\.g|i\.e|U\.S|U\.K|U\.S\.A)$/i;
 function isTerminator(s,i){
   const ch=s[i];
@@ -1788,19 +1713,16 @@ function buildSentences(cues){
 let capSeq=0;  // generation counter: only the newest caption request may update the UI
 let trRetryable=false;
 function setNavEnabled(on){navPrev.disabled=navNext.disabled=navPlay.disabled=navProg.disabled=!on;}
-/* One place for every failed-caption state: clear stale sentences, disable the
-   controls that cannot work without captions, and expose a retry when useful. */
+/* failed-caption state: clear sentences, disable what can't work, offer retry */
 function setCaptionUnavailable(key,retryable){
   trCues=[];trSentences=[];dictAnswered=[];
   trLangSel.innerHTML='';trLangSel.style.display='none';
   resetDict();renderDict();renderShadow();
   setNavEnabled(false);setNavPlayLabel(false);
-  // Dictation stays usable: typing by ear does not need captions, but the two
-  // buttons that compare against an original do. Disable them, not the input.
+// Dictation stays usable: typing by ear does not need captions, but the two buttons that compare against an original do. Disable them, not the input.
   document.getElementById('dictCheck').disabled=true;
   document.getElementById('dictReveal').disabled=true;
-  // No sentence to record or play back — disable all three Recording buttons here
-  // as well, so the state is correct even before renderShadow() runs.
+// No sentence to record or play back — disable all three Recording buttons here as well, so the state is correct even before renderShadow() runs.
   document.getElementById('shRec').disabled=true;
   document.getElementById('shRecPlay').disabled=true;
   document.getElementById('shCompare').disabled=true;
@@ -1824,8 +1746,7 @@ function setCaptionReady(){
   if(rb)rb.style.display='none';
   if(cp)cp.style.display='';
 }
-/* A caption request can fail transiently (player metadata or XML download).
-   Retry a couple of times so the first click does not require a page refresh. */
+/* retry transient caption failures so the first click needs no refresh */
 async function captionApi(path){
   let last;
   for(let n=0;n<3;n++){
@@ -1835,9 +1756,7 @@ async function captionApi(path){
   throw last;
 }
 async function loadCaptions(vid,lang){
-  // Each call claims a new generation. A newer call (e.g. the user switching
-  // videos while the previous captions are still downloading) supersedes this
-  // one: its late response must never write stale sentences into the new video.
+// each call claims a generation; a late response must never write into the new video
   const seq=++capSeq;
   const fresh=()=>seq===capSeq;
   stopCompare();
@@ -1860,8 +1779,7 @@ async function loadCaptions(vid,lang){
       if(!langs.length){setCaptionUnavailable('This video has no captions',false);return;}
       trLangSel.innerHTML='';
       langs.forEach(l=>{const o=document.createElement('option');o.value=l.code;o.textContent=l.name+(l.auto?t(' (auto)'):'');trLangSel.appendChild(o);});
-      // Default to English captions when available (prefer manual over auto, accept en-* variants);
-      // fall back to Chinese, then the first track, when no English track exists.
+// Default to English captions when available (prefer manual over auto, accept en-* variants); fall back to Chinese, then the first track, when no English track exists.
       const isEn=l=>l.code==='en'||/^en[-_]/i.test(l.code);
       const prefer=(langs.find(l=>isEn(l)&&!l.auto)||langs.find(l=>isEn(l))||{}).code
         ||['zh-Hans','zh-Hant'].find(c=>langs.some(l=>l.code===c&&!l.auto))||langs[0].code;
@@ -1893,8 +1811,7 @@ document.getElementById('ccBtn').onclick=()=>{
   stage.classList.toggle('with-transcript',trOpen);
   fitStage();
   if(trOpen){
-    // Entering sentence mode: pause the main video, remembering whether it was
-    // playing so closing can resume it from the current position.
+// Entering sentence mode: pause the main video, remembering whether it was playing so closing can resume it from the current position.
     mainWasPlaying=!!(player&&apiReady&&player.getPlayerState&&player.getPlayerState()===1);
     if(mainWasPlaying){try{player.pauseVideo();}catch(e){}}
     // Only scroll in a very short window where the panel is still below the fold.
@@ -1929,9 +1846,7 @@ function closeTranscript(){
   if(trTick){clearInterval(trTick);trTick=null;}
   resumeMainOnClose();
 };
-/* Size the player from the space the sentence panel actually leaves, so a taller
-   dictation result or take list shrinks the video instead of overflowing the page
-   or showing an inner scrollbar. Runs on transcript/content resize and window resize. */
+/* size the player from the space the panel leaves, so a taller result shrinks the video */
 let fitStageRaf=0;
 function fitStage(){
   if(fitStageRaf)return;
@@ -1971,7 +1886,6 @@ document.getElementById('trCopy').onclick=async()=>{
   catch(e){showMsg('Copy failed: {0}',e.message);}
 };
 
-/* ---------- shared navigation row (one row for both Recording and Dictation tabs) ---------- */
 const navPrev=document.getElementById('navPrev'), navNext=document.getElementById('navNext');
 const navProg=document.getElementById('navProg'), navTotal=document.getElementById('navTotal');
 const navPlay=document.getElementById('navPlay');
@@ -1984,16 +1898,12 @@ function refreshNav(){
   const playing=dictMode?!!dictTimer:!!shTimer;
   setNavPlayLabel(playing);
 }
-/* One navigation flow for BOTH tabs: ◀ / ▶ / jump all select a sentence, render
-   the active tab's panel, and auto-play that sentence. Recording and Dictation
-   differ only in which index/render/play trio backs the active tab. */
+/* one navigation flow for both tabs: select, render the active panel, auto-play */
 function moveToSentence(idx,autoPlay){
   if(!trSentences.length)return;
   idx=(idx+trSentences.length)%trSentences.length;
   if(idx===(dictMode?dictIdx:shIdx))return;
-  // Switching sentences ends anything still tied to the previous one: a running
-  // compare, a record countdown, or an unfinished take (discarded, like leaving
-  // the transcript or switching video).
+// switching sentences ends anything tied to the previous one
   stopCompare();
   cancelCountdown();
   abortRecording();
@@ -2028,7 +1938,6 @@ navPlay.onclick=navPlayClick;
 navProg.addEventListener('change',jumpNav);
 navProg.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();navProg.blur();jumpNav();}});
 
-/* ---------- dictation (listen to one sentence, type it, compare, continue) ---------- */
 let dictMode=false, dictIdx=0, dictAnswered=[], dictTimer=null, dictRevealed=false;
 let dictPrevVol=null, dictUnmuted=false, dictLeadWall=0;   // muted lead-in before the sentence truly starts
 const dictPanel=document.getElementById('dict');
@@ -2058,8 +1967,7 @@ function setDictMode(on){
 document.querySelectorAll('#trTabs .tr-tab').forEach(x=>x.onclick=()=>{
   const want=x.dataset.trmode==='dict';
   if(want===dictMode)return;
-  // Tabs are always reachable. With no captions, keep the failure reason in the
-  // status bar instead of blocking the click — each tab then shows its own empty state.
+// Tabs are always reachable. With no captions, keep the failure reason in the status bar instead of blocking the click — each tab then shows its own empty state.
   if(!trSentences.length)setTrInfo(trRetryable?'Fetch failed':'This video has no captions');
   setDictMode(want);
   if(!want)resetShadow();  // entering Recording: locate the card on the playhead,
@@ -2089,15 +1997,10 @@ function playDict(){
   stopDictPlayback();
   stopCompare();
   cancelCountdown();
-  // YouTube snaps seekTo() to a keyframe and needs time to buffer, so seeking
-  // exactly to the cue time can swallow the first words. Seek a little earlier
-  // to absorb that, but MUTE the lead-in so the previous sentence is not heard;
-  // unmute as soon as playback reaches this sentence's real start.
+// seek early to absorb keyframe snapping, muted so the previous sentence isn't heard
   const lead=Math.min(0.7,c.t);
   const startAt=Math.max(0,c.t-lead);
-  // Reuse the same guards as shadow playback: a muted/leading-in player reports
-  // getVolume()===0, and saving that as the "original" volume is what makes rapid
-  // Next clicks leave every later sentence silent. safeShadowVol() folds 0 to 100.
+// a muted player reports getVolume()===0; safeShadowVol() folds 0 to 100
   try{dictPrevVol=safeShadowVol();player.setVolume(0);}catch(e){dictPrevVol=null;}
   dictLeadWall=Date.now();
   dictUnmuted=(lead===0);
@@ -2109,11 +2012,9 @@ function playDict(){
   dictTimer=setInterval(()=>{
     if(!dictMode){stopDictPlayback();return;}
     let cur=0;try{cur=player.getCurrentTime?player.getCurrentTime():0;}catch(e){}
-    // Unmute slightly before the cue time: auto captions lag the real speech,
-    // so waiting for c.t cut the first word. Order from the speech-lead setting.
+// Unmute slightly before the cue time: auto captions lag the real speech, so waiting for c.t cut the first word. Order from the speech-lead setting.
     const dictUnmuteAt=c.t-volPref.lead/1000-0.02;
-    // wall-clock fallback mirrors playShadow: if the clock freezes during buffering,
-    // never stay silent forever.
+// wall-clock fallback mirrors playShadow: if the clock freezes during buffering, never stay silent forever.
     if(!dictUnmuted&&(cur>=dictUnmuteAt||Date.now()-dictLeadWall>1500)){
       try{restoreShadowVol(dictPrevVol!==null?dictPrevVol:100);}catch(e){}
       dictUnmuted=true;dictPrevVol=null;
@@ -2128,8 +2029,7 @@ function playDict(){
 }
 document.getElementById('dictClear').onclick=()=>{dictInput.value='';dictResult.innerHTML='';dictRevealed=false;syncRevealBtn();try{dictInput.focus();}catch(e){}};
 function normWords(s){
-  // Drop non-speech captions before comparing: [laughter], (laughing), speaker-turn >>/<<, music notes.
-  // The original text is still shown verbatim in the "Original:" line.
+// Drop non-speech captions before comparing: [laughter], (laughing), speaker-turn >>/<<, music notes. The original text is still shown verbatim in the "Original:" line.
   return String(s||'')
     .replace(/\[[^\]]*\]/g,' ')
     .replace(/\([^)]*\)/g,' ')
@@ -2137,22 +2037,8 @@ function normWords(s){
     .toLowerCase().replace(/[^\p{L}\p{N}'\s]/gu,' ')
     .replace(/\s+/g,' ').trim().split(' ').filter(Boolean);
 }
-/* Time of the first actually-spoken word in a caption sentence. Only a *timed*
-   non-speech stretch at the very start ([laughter], [music], (...)) needs shifting:
-   align to the first raw cue that carries speech after it, or interpolate by
-   character position. Speaker-turn markers (>>/<<) and music notes carry NO audible
-   gap — they sit flush against the following word — so they must be ignored; shifting
-   for them clipped the first syllable (">> What" became "hat"). A normal sentence
-   already starts at its first word, so return c.t directly: pushing it to a later cue
-   would shrink Compare's play window to a fraction of a second. */
-/* Stop point for one sentence in Shadow/Dictation. The raw caption end equals the
-   next cue's start, and the next sentence unmutes `lead` ms early — so stopping at
-   the raw end plays the next sentence's opening. Pull the stop back by `tail` ms
-   and keep a floor so an aggressive setting never silences the whole sentence.
-   A fixed tail is too coarse for short captions: with the 0.6s duration floor it
-   left only 0.28s of audio and clipped the last word ("Exactly."). Ease the tail
-   off for short lines, but only where the following sentence leaves slack — dense
-   back-to-back dialogue must keep the full pull-back to stay gap/overlap free. */
+/* first spoken word: only timed [laughter]/[music] stretches shift the anchor; >>/<< and notes don't */
+/* stop point: pull back by tail ms; ease it off for short captions only when the next sentence leaves slack */
 function sentenceStopAt(c){
   const t0=Number(c&&c.t)||0, d=Math.max(0.6,Number(c&&c.d)||0);
   const lead=Math.max(0,Number(volPref.lead)||0)/1000;
@@ -2164,9 +2050,7 @@ function sentenceStopAt(c){
     const needed=Math.max(0,t0+d-0.02-unmuteNext); // pull-back required for a clean seam
     effTail=Math.min(tail,Math.max(effTail,needed));
   }
-  // Mirror the lead unmute's 20ms safety margin so stop lands exactly where the
-  // next sentence starts sounding — no gap, no bleed. With equal lead/tail (both
-  // 300ms default) the two windows are contiguous.
+// 20ms margin so stop lands where the next sentence starts sounding
   const stop=t0+d-effTail-0.02;
   const unmuteAt=t0-lead-0.02;
   return Math.max(stop, unmuteAt+0.25);
@@ -2175,10 +2059,7 @@ function voiceStartOf(c){
   if(!c)return 0;
   const text=String(c.text||'');
   const t0=Number(c.t)||0;
-  // Leading markup: bracketed/parenthesized descriptions ([laughter], (music)),
-  // speaker-turn markers (>>/<<), music notes and whitespace. We scan past all of it
-  // so 'l' in [laughter] is not taken for the first spoken letter — but only a
-  // bracketed/parenthesized description is a real *timed* non-speech stretch.
+// scan past bracketed descriptions, >>/<< and notes to find the first spoken letter
   const leadMarks=text.match(/^(?:\[[^\]]*\]|\([^)]*\)|>>|<<|[♪♫♩♬]|\s)+/u);
   const lead=leadMarks?leadMarks[0]:'';
   const timedMark=/\[[^\]]*\]|\([^)]*\)/u.test(lead);
@@ -2186,9 +2067,7 @@ function voiceStartOf(c){
   const m=lead.length;
   if(m>=text.length)return t0; // no speech at all in this sentence
   const dur=Math.max(0,Number(c.d)||0), end=t0+dur;
-  /* A timed non-speech mark ([laughter] etc.) really is silent, so align to the
-     first later cue that carries speech; if the marks and speech share one cue,
-     interpolate by the first word's character position. */
+/* a timed non-speech mark is silent; align to the first later cue with speech */
   const later=(trCues||[]).filter(x=>{
     const ct=Number(x.t)||0;
     return ct>t0+0.02 && ct<end+0.02 && normWords(x.text).length>0;
@@ -2240,20 +2119,14 @@ dictRevealBtn.onclick=()=>{
 dictInput.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();checkDict();}
 });
-/* reset dictation state whenever the caption set changes */
 function resetDict(){
   stopDictPlayback();
   dictIdx=0;dictAnswered=[];dictRevealed=false;
   dictResult.innerHTML='';dictInput.value='';syncRevealBtn();
 }
 
-/* ---------- shadowing mode: play a sentence, pause, record, auto-advance ----------
-   The Recording tab is a step-by-step shadowing flow. It reuses the same
-   recording engine (startRecord/stopRecord/saveRecording) keyed by sentence index. */
 let shIdx=0, shTimer=null, shPrevVol=null, shUnmuted=false, shLeadWall=0;
-/* A muted player reports getVolume()===0 — never remember that as the "original" volume,
-   or restoring it keeps the sentence silent forever. unMute() is also required because
-   setVolume() alone does not clear YouTube's muted state. */
+/* a muted player reports getVolume()===0; never remember that as the original volume */
 function safeShadowVol(){try{const v=player.getVolume();return (typeof v==='number'&&v>0)?v:100;}catch(e){return 100;}}
 function restoreShadowVol(v){try{if(player&&player.setVolume)player.setVolume(v>0?v:100);}catch(e){}try{if(player&&player.unMute)player.unMute();}catch(e){}}
 const shCaption=document.getElementById('shCaption');
@@ -2280,8 +2153,7 @@ function renderShadow(){
     return;
   }
   shRecBtn.disabled=false;
-  // Play recording / Compare need at least one take on THIS sentence. Disable them
-  // when there is none, instead of leaving them clickable but silently doing nothing.
+// Play recording / Compare need at least one take on THIS sentence. Disable them when there is none, instead of leaving them clickable but silently doing nothing.
   const hasTake=recTakes(c).length>0;
   document.getElementById('shRecPlay').disabled=!hasTake;
   document.getElementById('shCompare').disabled=!hasTake;
@@ -2321,10 +2193,7 @@ function playShadow(){
   shTimer=setInterval(()=>{
     if(!trOpen||dictMode){stopShadowPlayback();return;}
     let cur=0;try{cur=player.getCurrentTime?player.getCurrentTime():0;}catch(e){}
-    // Unmute slightly BEFORE the cue time: auto captions lag the real speech, so
-    // waiting for c.t swallowed the first word ("What" -> "t"). The lead-in is
-    // muted from c.t-0.7, so a lead up to ~0.5 s still stays inside that cushion.
-    // Wall-clock fallback if the clock freezes (buffering/blocked).
+// unmute before the cue: auto captions lag speech and waiting for c.t cut the first word
     const unmuteAt=c.t-volPref.lead/1000-0.02;
     if(!shUnmuted&&(cur>=unmuteAt||Date.now()-shLeadWall>1500)){
       restoreShadowVol(shPrevVol!==null?shPrevVol:100);
@@ -2361,7 +2230,6 @@ shTakes.addEventListener('click',e=>{
   const d=e.target.closest('button[data-del]');if(d){deleteRecording(d.dataset.del);return;}
   const b=e.target.closest('button[data-cmp]');if(b)playCompare(b.dataset.cmp);
 });
-/* index of the sentence currently under the video playhead */
 function shadowIdxAtPlayhead(){
   if(!player||!player.getCurrentTime)return 0;
   let cur=0;try{cur=player.getCurrentTime();}catch(e){}
@@ -2369,13 +2237,11 @@ function shadowIdxAtPlayhead(){
   for(let i=0;i<trSentences.length;i++){if(trSentences[i].t<=cur)idx=i;else break;}
   return idx;
 }
-/* keep the shadowing card on the sentence the video is actually playing.
-   Skip while shadowing/record/compare own the playhead, or it would fight them. */
+/* keep the card on the playhead sentence, unless shadow/record/compare own it */
 function syncShadowPlayhead(){
   if(!trOpen||!trSentences.length)return;
   if(!player||!player.getCurrentTime)return;
-  // follow only while the video is actually playing; when it pauses at a sentence
-  // end (shadow/dictation flow), keep that sentence so the user can record/type it
+// follow only while the video is actually playing; when it pauses at a sentence end (shadow/dictation flow), keep that sentence so the user can record/type it
   try{if(player.getPlayerState&&player.getPlayerState()!==1)return;}catch(e){}
   if(shTimer||dictTimer||recTarget!==null||recPending>=0||cmpTimer)return;
   const idx=shadowIdxAtPlayhead();
@@ -2390,14 +2256,12 @@ function resetShadow(){
   dictIdx=idx;                       // keep both tabs aligned when switching between them
   renderShadow();
 }
-/* ---------- YouTube iframe API (loaded lazily) ---------- */
 function onYouTubeIframeAPIReady(){
   apiReady=true;
   apiLoading=false;
   if(playlist.length&&current>=0)ensurePlayer(playlist[current].id,pendingAutoplay);
 }
 
-/* ---------- YouTube connection status badge + blocking overlay ---------- */
 const connBadge=document.getElementById('connBadge'), connText=document.getElementById('connText');
 const netMask=document.getElementById('netMask'), netMaskMsg=document.getElementById('netMaskMsg');
 let netMaskMsgFn=null; // () => localized message, re-evaluated on language switch
@@ -2464,7 +2328,6 @@ async function checkConn(force){
 }
 connBadge.onclick=()=>checkConn(true);
 
-/* ---------- language switching ---------- */
 function applyLang(){
   document.documentElement.lang=(LANG==='en')?'en':(LANG==='zh-CN'?'zh-CN':'zh-TW');
   document.title=t('Local YouTube Viewer');
@@ -2498,7 +2361,6 @@ document.getElementById('langSel').onchange=(ev)=>{
   applyLang();
 };
 
-/* ---------- keyboard shortcuts (ignored while typing or in dialogs) ---------- */
 function isTyping(el){return !!el&&(el.tagName==='INPUT'||el.tagName==='TEXTAREA'||el.tagName==='SELECT'||el.tagName==='BUTTON'||el.isContentEditable);}
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
@@ -2521,7 +2383,6 @@ document.addEventListener('keydown',e=>{
   }
 });
 
-/* ---------- recording volume settings UI ---------- */
 const volBtn=document.getElementById('volBtn'), volPop=document.getElementById('volPop');
 const volRanges={orig:document.getElementById('volOrig'),rec:document.getElementById('volRec'),solo:document.getElementById('volSolo'),lead:document.getElementById('volLead'),tail:document.getElementById('volTail')};
 const volLabels={orig:document.getElementById('volOrigVal'),rec:document.getElementById('volRecVal'),solo:document.getElementById('volSoloVal'),lead:document.getElementById('volLeadVal'),tail:document.getElementById('volTailVal')};
@@ -2572,7 +2433,6 @@ document.getElementById('volReset').onclick=()=>{
 };
 syncVolUI();
 
-/* ---------- boot: load shared state first ---------- */
 const APP_VERSION='1.3.0';
 document.getElementById('verTag').textContent='v'+APP_VERSION;
 let stateReady=false;
