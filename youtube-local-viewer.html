@@ -77,7 +77,9 @@ button.busy{opacity:.7;cursor:progress}
 .chan{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:8px;cursor:pointer;font-size:12px}
 .chan:hover{background:var(--panel2)}
 .chan.active{background:var(--panel2);box-shadow:inset 3px 0 0 var(--accent)}
-.chan img{width:34px;height:34px;border-radius:50%;background:#333;flex:none}
+/* Every channel uses the same local initial badge - no external avatar service,
+   no mix of real thumbnails and letter placeholders. */
+.chan .ch-av{width:34px;height:34px;border-radius:50%;background:#333;color:#fff;flex:none;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;line-height:1}
 .chan .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chan .rm{opacity:0;color:var(--muted);background:none;border:none;font-size:11px;padding:3px 5px}
 .chan:hover .rm{opacity:1}
@@ -215,8 +217,14 @@ header .lang-sel:hover{border-color:var(--accent2)}
 .sh-takes .tk-del{font-size:11px;line-height:1;padding:3px 5px;border-radius:6px;background:none;border:1px solid transparent;color:var(--muted);cursor:pointer}
 .sh-takes .tk-del:hover{color:#ff8a8a;border-color:#7a3b3b;background:rgba(255,138,138,.08)}
 .sh-takes .hint{font-size:11px;color:var(--muted)}
-footer{padding:10px 20px;border-top:1px solid var(--border);font-size:11px;color:var(--muted);display:flex;align-items:center;gap:14px;flex-wrap:wrap;line-height:1.6}
-footer #verTag{margin-left:auto;font-family:ui-monospace,monospace}
+/* Status bar: four distinct areas - connection state, architecture note,
+   shortcuts, version. Thin rules + different color weights keep them apart. */
+footer{padding:10px 20px;border-top:1px solid var(--border);font-size:11px;color:var(--muted);display:flex;align-items:center;gap:12px;flex-wrap:wrap;line-height:1.6}
+footer .f-sep{width:1px;height:12px;background:var(--border2);flex:none}
+footer .f-sep-right{margin-left:auto}
+footer .f-about{color:#8b8b96}
+footer .f-keys{color:#c9c9d2}
+footer #verTag{font-family:ui-monospace,monospace;font-size:10px;color:var(--text);border:1px solid var(--border2);border-radius:20px;padding:2px 9px;flex:none}
 /* connection overlay */
 .netmask{position:fixed;inset:0;background:transparent;display:none;align-items:center;justify-content:center;z-index:200;padding:24px}
 .netmask.open{display:flex}
@@ -393,7 +401,7 @@ section.stage::-webkit-scrollbar{display:none}
     </div>
   </section>
 </main>
-<footer><span class="badge conn st-check" id="connBadge" data-i18n-title="Click to recheck the YouTube connection" title="Click to recheck the YouTube connection"><span class="dot"></span><span id="connText" data-i18n="Checking connection...">Checking connection...</span></span><span data-i18n="Playback via the official YouTube iframe · Channel data proxied by the local server · Data stays on this machine">Playback via the official YouTube iframe · Channel data proxied by the local server · Data stays on this machine</span><span data-i18n="Shortcuts: Space play/pause · ←/→ previous/next · C sentence playback · F fullscreen · Esc close">Shortcuts: Space play/pause · ←/→ previous/next · C sentence playback · F fullscreen · Esc close</span><span id="verTag">v1.0.0</span></footer>
+<footer><span class="badge conn st-check" id="connBadge" data-i18n-title="Click to recheck the YouTube connection" title="Click to recheck the YouTube connection"><span class="dot"></span><span id="connText" data-i18n="Checking connection...">Checking connection...</span></span><i class="f-sep"></i><span class="f-about" data-i18n="Playback via the official YouTube iframe · Channel data proxied by the local server · Data stays on this machine">Playback via the official YouTube iframe · Channel data proxied by the local server · Data stays on this machine</span><i class="f-sep"></i><span class="f-keys" data-i18n="Shortcuts: Space play/pause · ←/→ previous/next · C sentence playback · F fullscreen · Esc close">Shortcuts: Space play/pause · ←/→ previous/next · C sentence playback · F fullscreen · Esc close</span><i class="f-sep f-sep-right"></i><span id="verTag">v1.3.0</span></footer>
 
 <div class="vol-pop" id="volPop" role="dialog" aria-label="Recording volume settings">
   <h3 data-i18n="Recording volume settings">Recording volume settings</h3>
@@ -1160,13 +1168,13 @@ document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
   document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+t.dataset.panel));
 });
 
-function chAvatar(c){return c.thumb||'https://ui-avatars.com/api/?name='+encodeURIComponent((c.name||'?').slice(0,1))+'&background=333&color=fff&size=68';}
+function chInitial(c){return ((c.name||c.id||'?').trim().charAt(0)||'?').toUpperCase();}
 
 function renderChannels(){
   const box=document.getElementById('chList');
   let html='<div style="padding:12px 10px 6px;font-size:11px;color:var(--muted);border-top:1px solid var(--border)">'+t('My channels')+(channels.length?'':t(' (empty)'))+'</div>';
   channels.forEach(c=>{
-    html+='<div class="chan'+(activeChannel===c.id?' active':'')+'" data-ch="'+esc(c.id)+'"><img src="'+esc(chAvatar(c))+'" alt=""><div class="nm">'+esc(c.name)+'</div><button class="rm" data-rm="'+esc(c.id)+'" title="'+t('Remove')+'">✕</button></div>';
+    html+='<div class="chan'+(activeChannel===c.id?' active':'')+'" data-ch="'+esc(c.id)+'"><span class="ch-av">'+esc(chInitial(c))+'</span><div class="nm">'+esc(c.name)+'</div><button class="rm" data-rm="'+esc(c.id)+'" title="'+t('Remove')+'">✕</button></div>';
   });
   if(activeChannel&&channelVideos.length){
     html+='<div style="padding:14px 10px 6px;font-size:11px;color:var(--muted);border-top:1px solid var(--border)">'+t('Videos (')+channelVideos.length+t(') - click a thumbnail to play, click + Add to list')+'</div>';

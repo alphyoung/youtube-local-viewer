@@ -18,3 +18,5 @@
 
 # Binary assets must never be line-ending converted.
 *.ico binary
+*.jpg binary
+*.png binary

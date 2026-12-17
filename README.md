@@ -4,6 +4,8 @@
 
 A small local web app for watching YouTube videos with a playlist, a channel browser, interactive sentence playback, and a sentence-by-sentence shadowing recorder.
 
+![Local YouTube Viewer with the sentence playback panel open](docs/screenshot.jpg)
+
 > **Milestone - subtitle and recording features complete (v1.2.0).** The sentence-level shadowing recorder, take comparison, and playback-speed controls are finished and stable. v1.3.0 added the dictation practice mode and reworked the Recording tab into a step-by-step shadowing flow (play → record → next).
 
 Playback uses the **official YouTube iframe player**. A tiny Python standard-library server handles everything else: channel browsing, caption fetching, shared state, and audio recording storage.
@@ -28,7 +30,7 @@ Playback uses the **official YouTube iframe player**. A tiny Python standard-lib
 - **Fullscreen mode** - hides browser chrome for distraction-free practice.
 - **Three interface languages** - English, Simplified Chinese, and Traditional Chinese. Use the language dropdown in the header; English is the default and your choice is remembered in this browser.
 - **Light startup** - a thumbnail placeholder is shown first; the YouTube iframe API is downloaded only when you click the thumbnail or press Play. The embed also sends a strict referrer and `origin` to avoid YouTube Error 153.
-- **Connection badge** - shows whether *your browser* can actually reach YouTube.
+- **Connection badge** - shows whether *your browser* can actually reach YouTube. It sits in the bottom status bar, whose four areas (connection state, architecture note, shortcuts, version) are separated by thin rules.
 - **Offline overlay** - when YouTube is unreachable, a translucent panel in the center of the page reports the error. It dims nothing but still blocks all underlying controls until the connection is retried.
 - **System proxy** - proxy settings are owned by the operating system, not by this project. The server reads and uses the system proxy automatically; there is no project-local proxy setting or settings dialog.
 - **Keyboard shortcuts** - Space play/pause, ←/→ previous/next video, J/L back/forward 10 seconds, C toggle sentence mode, F toggle fullscreen, Esc close the sentence playback panel. Shortcuts are ignored while typing or while an overlay is open.
@@ -105,7 +107,7 @@ Video playback happens inside your browser, not in Python. Your browser must be 
 
 - If YouTube is blocked or slow in your region, configure a proxy or VPN **at the system or browser level**.
 - Ad blockers and privacy extensions can block the YouTube iframe. If you see a "blocked content" message, disable them for `127.0.0.1`.
-- The **connection badge** at the top of the page reflects this path only. Click it to recheck:
+- The **connection badge** in the bottom status bar reflects this path only. Click it to recheck:
   - Green - "Connected to YouTube": your browser can reach YouTube.
   - Red - "YouTube connection error": your browser cannot reach YouTube, even if the server can.
 
