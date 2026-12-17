@@ -31,12 +31,20 @@ def opener():
 UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'}
 
 _cache = {'key': None, 'ver': None, 'ts': 0}
+def _grab(pattern, text, label):
+    """Pull one capture group out of a page, with a diagnosable error instead of
+    a bare AttributeError when YouTube serves a consent wall / captcha / new layout."""
+    m = re.search(pattern, text)
+    if not m:
+        raise RuntimeError('Could not find %s on the YouTube homepage (consent wall, captcha, proxy block, or site change)' % label)
+    return m.group(1)
+
 def yt_config():
     if _cache['key'] and time.time() - _cache['ts'] < 3600:
         return _cache['key'], _cache['ver']
-    html = opener().open(urllib.request.Request('https://www.youtube.com/', headers=UA), timeout=15).read().decode('utf-8', 'ignore')
-    key = re.search(r'"INNERTUBE_API_KEY":"([^"]+)"', html).group(1)
-    ver = re.search(r'"INNERTUBE_CLIENT_VERSION":"([^"]+)"', html).group(1)
+    page = opener().open(urllib.request.Request('https://www.youtube.com/', headers=UA), timeout=15).read().decode('utf-8', 'ignore')
+    key = _grab(r'"INNERTUBE_API_KEY":"([^"]+)"', page, 'INNERTUBE_API_KEY')
+    ver = _grab(r'"INNERTUBE_CLIENT_VERSION":"([^"]+)"', page, 'INNERTUBE_CLIENT_VERSION')
     _cache.update(key=key, ver=ver, ts=time.time())
     return key, ver
 
@@ -103,11 +111,12 @@ def find_videos(data):
     out, seen = [], set()
     for d in walk(data):
         l = d.get('lockupViewModel')
-        if not l: continue
-        v = parse_lockup(l)
-        if v and v['id'] not in seen:
-            seen.add(v['id']); out.append(v)
-        # classic layout fallback
+        if l:
+            v = parse_lockup(l)
+            if v and v['id'] not in seen:
+                seen.add(v['id']); out.append(v)
+        # classic layout fallback (a separate dict, so check it independently
+        # rather than skipping the whole node when lockupViewModel is absent)
         r = d.get('videoRenderer')
         if r and r.get('videoId'):
             vid = r['videoId']
@@ -119,10 +128,16 @@ def find_videos(data):
                 seen.add(vid)
     return out
 
-def channel_id(raw):
+_ch_meta_cache = {}  # resolved channel id -> display name
+
+def channel_meta(raw):
+    """Resolve a channel input to (id, display_name). The name comes from the
+    channel page's og:title, so pasting a link shows a clean title instead of a URL."""
     raw = (raw or '').strip()
     m = re.search(r'(UC[A-Za-z0-9_-]{22})', raw)
-    if m: return m.group(1)
+    if m:
+        cid = m.group(1)
+        return cid, _ch_meta_cache.get(cid, '')
     # @handle / /c/ /user/ -> fetch the channel page and read its externalId
     url = None
     if raw.startswith('http'):
@@ -131,14 +146,34 @@ def channel_id(raw):
         url = 'https://www.youtube.com/' + raw.lstrip('/')
     if url:
         try:
-            html = opener().open(urllib.request.Request(url, headers=UA), timeout=20).read().decode('utf-8', 'ignore')
-            m = re.search(r'"externalId":"(UC[A-Za-z0-9_-]{22})"', html)
-            if m: return m.group(1)
-            m = re.search(r'"browseId":"(UC[A-Za-z0-9_-]{22})"', html)
-            if m: return m.group(1)
+            page = opener().open(urllib.request.Request(url, headers=UA), timeout=20).read().decode('utf-8', 'ignore')
+            cid = None
+            m = re.search(r'"externalId":"(UC[A-Za-z0-9_-]{22})"', page)
+            if m: cid = m.group(1)
+            if not cid:
+                m = re.search(r'"browseId":"(UC[A-Za-z0-9_-]{22})"', page)
+                if m: cid = m.group(1)
+            name = ''
+            nm = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]*)"', page)
+            if not nm:
+                nm = re.search(r'<meta[^>]+content="([^"]*)"[^>]+property="og:title"', page)
+            if nm:
+                name = html.unescape(nm.group(1)).strip()
+                name = re.sub(r'\s*-\s*YouTube\s*$', '', name).strip()
+            if not name:
+                tm = re.search(r'<title>([^<]*)</title>', page)
+                if tm:
+                    name = re.sub(r'\s*-\s*YouTube\s*$', '', html.unescape(tm.group(1))).strip()
+            if cid and name:
+                _ch_meta_cache[cid] = name
+            return cid or raw, name
         except Exception as e:
             print(f'[yt-server] resolve channel failed: {str(e)}', flush=True)
-    return raw
+    return raw, ''
+
+def channel_id(raw):
+    """Backwards-compatible id-only helper."""
+    return channel_meta(raw)[0]
 
 _ch_tokens = {}  # channel id -> continuation token for incremental "load more"
 
@@ -231,12 +266,19 @@ def caption_tracks(vid):
         if out: return out
     return []
 
+def _ms(value):
+    """Caption timestamps are milliseconds: tolerate missing/empty/non-numeric."""
+    try:
+        return int(value or 0)
+    except (TypeError, ValueError):
+        return 0
+
 def parse_caption_xml(xml_text):
     root = ET.fromstring(xml_text)
     cues = []
     for p in root.iter('p'):
-        t = int(p.get('t', '0'))
-        dur = int(p.get('d', '0'))
+        t = _ms(p.get('t'))
+        dur = _ms(p.get('d'))
         parts = []
         for s in p.iter('s'):
             parts.append(''.join(s.itertext()))
@@ -273,6 +315,9 @@ def get_captions(vid, lang=None):
         except Exception as e:
             last_exc = e
     if last_exc is not None and not cues: raise last_exc
+    if len(_cap_cache) >= 100:  # keep memory bounded in long sessions
+        try: _cap_cache.pop(next(iter(_cap_cache)))
+        except Exception: pass
     _cap_cache[ck] = cues
     return {'ok': True, 'lang': chosen['code'], 'cues': cues}
 
@@ -333,31 +378,69 @@ def load_state():
         print(f'[yt-server] load state failed: {str(e)}', flush=True)
         return {}
 
+_state_lock = threading.Lock()
+
 def save_state(obj):
-    tmp = STATE_FILE + '.tmp'
-    with open(tmp, 'w', encoding='utf-8') as f:
-        json.dump(obj, f, ensure_ascii=False, indent=2)
-    os.replace(tmp, STATE_FILE)
+    # The server is threaded: two simultaneous POSTs used to share the same
+    # .tmp file and could fail on os.replace.
+    with _state_lock:
+        tmp = STATE_FILE + '.tmp'
+        with open(tmp, 'w', encoding='utf-8') as f:
+            json.dump(obj, f, ensure_ascii=False, indent=2)
+        os.replace(tmp, STATE_FILE)
+
+# --- local-only hardening -------------------------------------------------
+# Nothing under ROOT other than the page and its icon should be reachable over
+# HTTP. Without this, any web page the user visits could fetch viewer-state.json,
+# launcher.log, or the browser profile directory from this loopback server.
+STATIC_ALLOW = {'/youtube-local-viewer.html', '/app-icon-y.ico'}
+ALLOWED_ORIGINS = {f'http://127.0.0.1:{PORT}', f'http://localhost:{PORT}'}
+MAX_BODY = 15 * 1024 * 1024  # base64 audio uploads; generous but bounded
 
 class Handler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *a, **kw):
         super().__init__(*a, directory=ROOT, **kw)
 
+    def _origin_ok(self):
+        """Reject state-changing requests from other origins (CSRF). Requests
+        without an Origin header (curl, same-origin form) are allowed."""
+        origin = self.headers.get('Origin')
+        return not origin or origin.rstrip('/') in ALLOWED_ORIGINS
+
+    def _body(self):
+        """Read a bounded request body; None means invalid or oversized."""
+        try:
+            n = int(self.headers.get('Content-Length', '0'))
+        except (ValueError, TypeError):
+            return None
+        if n < 0 or n > MAX_BODY:
+            return None
+        return self.rfile.read(n)
+
     def do_POST(self):
+        if not self._origin_ok():
+            self._json({'ok': False, 'error': 'forbidden origin'}, 403)
+            return
         parsed = urllib.parse.urlparse(self.path)
         if parsed.path == '/api/state':
+            raw = self._body()
+            if raw is None:
+                self._json({'ok': False, 'error': 'invalid or oversized payload'}, 413)
+                return
             try:
-                n = int(self.headers.get('Content-Length', '0'))
-                obj = json.loads(self.rfile.read(n).decode('utf-8'))
+                obj = json.loads(raw.decode('utf-8'))
                 save_state(obj)
                 self._json({'ok': True})
             except Exception as e:
                 self._json({'ok': False, 'error': str(e)}, 500)
             return
         if parsed.path == '/api/recording':
+            raw = self._body()
+            if raw is None:
+                self._json({'ok': False, 'error': 'invalid or oversized payload'}, 413)
+                return
             try:
-                n = int(self.headers.get('Content-Length', '0'))
-                obj = json.loads(self.rfile.read(n).decode('utf-8'))
+                obj = json.loads(raw.decode('utf-8'))
                 rec_id = obj.get('id', '')
                 data = obj.get('data', '')
                 path = rec_file(rec_id)
@@ -381,6 +464,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self._json({'ok': False, 'error': 'not found'}, 404)
 
     def do_DELETE(self):
+        if not self._origin_ok():
+            self._json({'ok': False, 'error': 'forbidden origin'}, 403)
+            return
         parsed = urllib.parse.urlparse(self.path)
         if parsed.path == '/api/recording':
             params = urllib.parse.parse_qs(parsed.query)
@@ -407,14 +493,26 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 self._json({'ok': False, 'detail': str(e)})
             return
         if parsed.path == '/api/videos':
-            bid = channel_id(params.get('id', [''])[0])
-            pages = min(max(int(params.get('pages', ['2'])[0]), 1), 20)
+            try:
+                pages = min(max(int(params.get('pages', ['2'])[0]), 1), 20)
+            except (TypeError, ValueError):
+                self._json({'ok': False, 'error': 'invalid pages parameter'}, 400)
+                return
+            bid, chname = channel_meta(params.get('id', [''])[0])
             more = params.get('more', ['0'])[0] == '1'
             token = _ch_tokens.get(bid) if more else None
             try:
                 vids, token = get_channel_videos(bid, pages, token)
                 _ch_tokens[bid] = token  # None means no more pages
-                self._json({'ok': True, 'channel': bid, 'videos': vids, 'more': bool(token)})
+                self._json({'ok': True, 'channel': bid, 'channelName': chname, 'videos': vids, 'more': bool(token)})
+            except Exception as e:
+                self._json({'ok': False, 'error': str(e)}, 500)
+            return
+        if parsed.path == '/api/channelname':
+            raw = params.get('id', [''])[0]
+            try:
+                cid, name = channel_meta(raw)
+                self._json({'ok': True, 'channel': cid, 'channelName': name})
             except Exception as e:
                 self._json({'ok': False, 'error': str(e)}, 500)
             return
@@ -454,7 +552,14 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             except Exception as e:
                 self._json({'ok': False, 'error': str(e)}, 500)
             return
-        super().do_GET()
+        # Static files: only the page and its icon. Never serve state, logs,
+        # recordings directory listings, or the .app-profile browser data.
+        if parsed.path in ('/', '/index.html'):
+            self.path = '/youtube-local-viewer.html'
+            parsed = urllib.parse.urlparse(self.path)
+        if parsed.path in STATIC_ALLOW:
+            return super().do_GET()
+        self.send_error(403, 'Forbidden')
 
     def _json(self, obj, code=200):
         body = json.dumps(obj, ensure_ascii=False).encode('utf-8')

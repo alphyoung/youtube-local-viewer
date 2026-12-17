@@ -109,6 +109,10 @@ def main():
         # after the page loads, so a one-shot tag loses the custom pin icon.
         if win_aumid:
             win_aumid.register_aumid()
+            # Windows 11 takes a running app's taskbar icon from the Start-menu
+            # .lnk carrying our AUMID. Without it, pinning shows Chrome's icon.
+            sm_ok = win_aumid.ensure_start_menu_shortcut()
+            log('start-menu shortcut ready: ' + str(sm_ok))
             threading.Thread(target=win_aumid.watch_window, daemon=True).start()
             log('window identity watchdog started')
 

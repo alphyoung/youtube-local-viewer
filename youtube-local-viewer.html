@@ -8,31 +8,40 @@
 <title data-i18n="Local YouTube Viewer">Local YouTube Viewer</title>
 <style>
 :root{
-  --bg:#0e0e10; --panel:#18181c; --panel2:#222228; --text:#e8e8ec;
-  --muted:#9a9aa5; --accent:#ff4a4a; --accent2:#ff6b6b; --border:#2c2c34;
+  --bg:#0d0d0f; --panel:#17171b; --panel2:#232329; --text:#ececf0;
+  --muted:#a2a2ad; --accent:#ff4a4a; --accent2:#ff6b6b; --border:#2c2c34; --border2:#3c3c47;
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden}
-header{padding:13px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
-header h1{font-size:16px;margin:0;font-weight:600;display:flex;align-items:center;gap:10px}
+header{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
+header h1{font-size:17px;margin:0;font-weight:600;display:flex;align-items:center;gap:10px}
 .brand-y{width:22px;height:22px;flex:none;border-radius:6px;background:linear-gradient(180deg,#ff4444,#b60e0e);color:#fff;font:800 15px/1 Arial,sans-serif;display:inline-flex;align-items:center;justify-content:center}
-header .badge{font-size:11px;color:var(--muted);border:1px solid var(--border);border-radius:20px;padding:3px 9px}
-header .badge.conn{display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none;transition:border-color .2s,color .2s}
-header .badge.conn .dot{width:7px;height:7px;border-radius:50%;background:var(--muted);flex:none}
-header .badge.conn.st-ok{color:#4ade80;border-color:#2f5c40}
-header .badge.conn.st-ok .dot{background:#4ade80;box-shadow:0 0 6px #4ade80}
-header .badge.conn.st-bad{color:#ff6b6b;border-color:#6b3030}
-header .badge.conn.st-bad .dot{background:#ff6b6b;box-shadow:0 0 6px #ff6b6b}
-header .badge.conn.st-check{color:var(--muted)}
-header .badge.conn.st-check .dot{background:#e8c15a;animation:connpulse 1s infinite}
+.badge{font-size:11px;color:var(--muted);border:1px solid var(--border);border-radius:20px;padding:3px 9px;vertical-align:middle}
+.badge.conn{display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none;transition:border-color .2s,color .2s}
+.badge.conn .dot{width:7px;height:7px;border-radius:50%;background:var(--muted);flex:none}
+.badge.conn.st-ok{color:#4ade80;border-color:#2f5c40}
+.badge.conn.st-ok .dot{background:#4ade80;box-shadow:0 0 6px #4ade80}
+.badge.conn.st-bad{color:#ff6b6b;border-color:#6b3030}
+.badge.conn.st-bad .dot{background:#ff6b6b;box-shadow:0 0 6px #ff6b6b}
+.badge.conn.st-check{color:var(--muted)}
+.badge.conn.st-check .dot{background:#e8c15a;animation:connpulse 1s infinite}
 @keyframes connpulse{50%{opacity:.35}}
 main{display:flex;flex:1;min-height:0}
 aside{width:360px;border-right:1px solid var(--border);display:flex;flex-direction:column;background:var(--panel)}
 body.aside-hidden aside{display:none}
-.tabs{display:flex;border-bottom:1px solid var(--border);flex:none}
-.tab{flex:1;padding:12px 0;text-align:center;font-size:12px;cursor:pointer;border-bottom:2px solid transparent;color:var(--muted);user-select:none}
-.tab:hover{color:var(--text)}
-.tab.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+/* Fixed header toggle: always in one place, even when the list is hidden. */
+header .aside-toggle{flex:none;width:34px;height:34px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid var(--border);background:var(--panel2);color:var(--text);font-size:16px;line-height:1;transition:background .15s,color .15s,border-color .15s}
+header .aside-toggle:hover,header .aside-toggle.active{border-color:var(--accent);color:var(--accent)}
+header .aside-toggle.active{background:rgba(255,74,74,.12)}
+header .aside-toggle:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+header .aside-toggle svg{width:19px;height:19px;display:block}
+header .aside-toggle .ico-show{display:none}
+header .aside-toggle.active .ico-hide{display:none}
+header .aside-toggle.active .ico-show{display:block}
+.tabs{display:flex;border-bottom:1px solid var(--border);flex:none;background:rgba(0,0,0,.18)}
+.tab{flex:1;padding:13px 0;text-align:center;font-size:12px;cursor:pointer;border-bottom:2px solid transparent;color:var(--muted);user-select:none;transition:color .15s,background .15s}
+.tab:hover{color:var(--text);background:rgba(255,255,255,.03)}
+.tab.active{color:var(--text);background:var(--panel2);border-bottom-color:var(--accent);font-weight:600}
 .panel{display:none;flex:1;min-height:0;flex-direction:column}
 .panel.active{display:flex}
 .box{padding:12px 14px;border-bottom:1px solid var(--border);flex:none}
@@ -41,7 +50,7 @@ body.aside-hidden aside{display:none}
 .box input:focus,.box textarea:focus{border-color:var(--accent)}
 .box input::placeholder,.box textarea::placeholder{color:#6a6a75}
 .row{display:flex;gap:8px;margin-top:8px}
-button{cursor:pointer;font-family:inherit;border:1px solid var(--border);border-radius:8px;font-size:12px;padding:8px 12px;background:var(--panel2);color:var(--text)}
+button{cursor:pointer;font-family:inherit;border:1px solid var(--border);border-radius:8px;font-size:12px;padding:8px 12px;background:var(--panel2);color:var(--text);transition:background .15s,border-color .15s,color .15s}
 button:hover{border-color:#55555f}
 button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
 button.primary:hover{background:var(--accent2)}
@@ -58,7 +67,7 @@ button.busy{opacity:.7;cursor:progress}
 .item .meta{flex:1;min-width:0}
 .item .title{font-size:12px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .item .sub{font-size:10px;color:var(--muted);margin-top:4px}
-.item .del,.item .fav{opacity:0;font-size:11px;color:var(--muted);padding:4px 6px;background:none;border:none}
+.item .del,.item .fav{opacity:.45;font-size:11px;color:var(--muted);padding:4px 6px;background:none;border:none}
 .item:hover .del,.item:hover .fav,.item .fav.on{opacity:1}
 .item .del:hover{color:var(--accent)}
 .item .fav{font-size:15px;line-height:1}
@@ -83,7 +92,12 @@ button.busy{opacity:.7;cursor:progress}
 .vid .acts button{font-size:10px;padding:4px 8px}
 .load-more{display:block;width:calc(100% - 18px);margin:10px 9px 6px;padding:9px;font-size:12px;color:var(--accent);background:var(--panel2);border:1px solid var(--border);border-radius:8px;cursor:pointer}
 .load-more:hover{border-color:var(--accent)}
-section.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;padding:20px;min-width:0;min-height:0;overflow-y:auto;position:relative}
+/* The caption/status change at the end of a sentence can cross the scroll threshold
+   for one frame, flashing a 9px scrollbar thumb on the right ("white edge") and
+   nudging centered content sideways. fitStage() already sizes the player to fit, so
+   the stage never needs a visible scrollbar — hide it (scrolling by wheel/touch still
+   works as a fallback). */
+section.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;padding:20px;min-width:0;min-height:0;overflow-y:auto;scrollbar-width:none;position:relative}
 .msgmask{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:30;background:rgba(10,10,12,.66);padding:20px;backdrop-filter:blur(2px)}
 .msgmask.open{display:flex}
 .msgcard{width:100%;max-width:460px;text-align:center;color:var(--text);background:rgba(24,24,28,.95);border:1px solid var(--border);border-radius:12px;padding:22px 20px;box-shadow:0 14px 44px rgba(0,0,0,.6)}
@@ -100,17 +114,21 @@ section.stage{flex:1;display:flex;flex-direction:column;align-items:center;justi
 .thumb-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:54px;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.8);pointer-events:none}
 .thumb-hint{position:absolute;left:12px;bottom:10px;font-size:11px;color:#fff;background:rgba(0,0,0,.55);padding:4px 8px;border-radius:5px;pointer-events:none}
 .player-wrap.ready .thumb{display:none}
-.placeholder{width:100%;max-width:960px;aspect-ratio:16/9;border:1px dashed var(--border);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);gap:12px;text-align:center;padding:20px;font-size:13px;flex:none}
-.placeholder svg{opacity:.4}
+.placeholder{width:100%;max-width:960px;aspect-ratio:16/9;border:1px solid var(--border);border-radius:10px;background:radial-gradient(circle at 50% 42%,rgba(255,74,74,.05),transparent 62%);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);gap:14px;text-align:center;padding:20px;font-size:13px;flex:none}
+.placeholder svg{opacity:.55}
+.placeholder .ph-title{font-size:15px;color:var(--text);font-weight:600}
 :fullscreen section.stage{padding:16px 24px}
 :fullscreen .player-wrap,:fullscreen .placeholder,:fullscreen .controls,:fullscreen .transcript{max-width:none}
 :fullscreen .player-wrap,:fullscreen .placeholder{max-height:calc(100vh - 130px);margin:auto}
-.controls{width:100%;max-width:960px;display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap;flex:none}
-header .now{font-size:12px;color:var(--text);max-width:45vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-left:auto;padding:3px 10px;background:var(--panel2);border:1px solid var(--border);border-radius:6px}
-header .fs-btn{font-size:12px;padding:5px 10px;flex:none}
+.controls{width:100%;max-width:960px;display:flex;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap;flex:none}
+.ctrl-sep{width:1px;height:24px;background:var(--border2);margin:0 5px;flex:none}
+header .now{font-size:12px;color:var(--text);max-width:45vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-left:auto;padding:5px 13px;background:var(--panel2);border:1px solid var(--border);border-radius:6px;box-shadow:inset 3px 0 0 var(--accent),inset -3px 0 0 var(--accent)}
+header .now:empty{display:none}
+header .now:empty ~ .lang-sel{margin-left:auto}
+header .fs-btn{font-size:12px;padding:6px 11px;flex:none}
 header .fs-btn.active{color:var(--accent);border-color:var(--accent)}
-header .lang-sel{flex:none;font-family:inherit;font-size:12px;padding:5px 8px;border:1px solid #356b5b;border-radius:8px;background:var(--panel2);color:#7fd1b9;cursor:pointer;outline:none}
-header .lang-sel:hover{border-color:#4aa589}
+header .lang-sel{flex:none;font-family:inherit;font-size:12px;padding:6px 10px;border:1px solid var(--border2);border-radius:8px;background:var(--panel2);color:var(--text);cursor:pointer;outline:none;transition:border-color .15s}
+header .lang-sel:hover{border-color:var(--accent2)}
 .ctrl-btn{width:40px;height:40px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;flex:none}
 .ctrl-btn.main{background:var(--accent);border-color:var(--accent);color:#fff;width:48px;height:48px}
 .controls .rate-sel{flex:none;font-family:inherit;font-size:12px;padding:7px 8px;border:1px solid var(--border);border-radius:8px;background:var(--panel2);color:var(--text);cursor:pointer;outline:none}
@@ -119,14 +137,20 @@ header .lang-sel:hover{border-color:#4aa589}
 .transcript.open{display:flex}
 /* when captions are open, keep the player and the panel on screen together */
 .stage.with-transcript{padding:10px 20px}
-.stage.with-transcript .player-wrap,.stage.with-transcript .placeholder{width:min(100%,calc((100vh - 528px) * 16 / 9))}
+.stage.with-transcript .player-wrap,.stage.with-transcript .placeholder{width:var(--player-w,min(100%,calc((100vh - 528px) * 16 / 9)))}
+/* keep the empty-state block on its 16:9 ratio instead of letting its text force height */
+.stage.with-transcript .placeholder{min-height:0;overflow:hidden}
 .stage.with-transcript .controls{margin-top:8px}
 .stage.with-transcript .transcript{margin-top:8px}
-.tr-head{display:flex;align-items:center;gap:8px;padding:9px 12px;border-top:1px solid var(--border);flex:none}
+/* Fixed row height + reserved slots: the status text appears/disappears and the
+   play button flips Stop/Play at each sentence boundary. Letting those change the
+   row height re-runs fitStage(), which resizes the player and shifts the whole
+   centered block up/down a few pixels. Reserve the space so the panel is stable. */
+.tr-head{display:flex;align-items:center;gap:8px;padding:9px 12px;border-top:1px solid var(--border);flex:none;height:46px;box-sizing:border-box}
 .tr-head select{background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:6px;font-size:11px;padding:4px 7px;outline:none;font-family:inherit}
-.tr-head .tr-info{font-size:11px;color:var(--muted);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tr-head .tr-info{font-size:11px;line-height:15px;min-height:15px;color:var(--muted);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tr-head button{flex:none;font-size:11px;padding:5px 9px}
-.tr-head .dict-play{color:#7fd1b9;border-color:#356b5b}
+.tr-head .dict-play{color:#7fd1b9;border-color:#356b5b;min-width:104px;text-align:center}
 .tr-head .dict-play:hover{border-color:#4aa589;background:rgba(127,209,185,.08)}
 .tr-head .dict-prog{font-family:ui-monospace,monospace;font-size:12px;color:var(--text);width:52px;text-align:center;background:var(--panel2);border:1px solid var(--border);border-radius:5px;padding:4px 2px;appearance:textfield;-moz-appearance:textfield}
 .tr-head .dict-prog::-webkit-inner-spin-button,.tr-head .dict-prog::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
@@ -148,7 +172,9 @@ header .lang-sel:hover{border-color:#4aa589}
 .tr-tabs .tr-tab:hover{color:var(--text)}
 .tr-tabs .tr-tab.active{color:var(--text);background:var(--panel2);border-color:var(--border);margin-bottom:-1px;padding-bottom:7px}
 /* dictation mode */
-.dict{display:flex;flex-direction:column;min-height:0;flex:none;height:260px}
+/* Height follows the content (no inner scrollbar when a result is shown), with
+   the 260px baseline keeping the layout steady and a cap as a last resort. */
+.dict{display:flex;flex-direction:column;flex:none;min-height:260px;max-height:min(55vh,460px)}
 .dict-main{display:flex;flex-direction:column;gap:9px;padding:12px;flex:1;min-height:0;overflow-y:auto}
 .dict-label{font-size:12px;color:var(--muted)}
 .dict-main textarea{width:100%;height:92px;min-height:92px;resize:none;background:var(--panel2);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:10px 12px;font-size:13px;line-height:1.6;font-family:inherit;outline:none;flex:none}
@@ -162,7 +188,7 @@ header .lang-sel:hover{border-color:#4aa589}
 .dict-result .miss{color:#ff8a8a;opacity:.75}
 .dict-result .score{display:inline-block;margin-left:10px;padding:2px 9px;border-radius:10px;background:var(--panel2);font-size:11px;font-family:ui-monospace,monospace}
 /* shadowing (step-by-step) mode for the Recording tab */
-.shadow{display:flex;flex-direction:column;min-height:0;flex:none;height:260px}
+.shadow{display:flex;flex-direction:column;flex:none;min-height:260px;max-height:min(55vh,460px)}
 .sh-caption{font-size:15px;line-height:1.7;padding:16px;background:var(--panel2);border:1px solid var(--border);border-radius:8px;color:var(--text);height:92px;flex:none;overflow-y:auto}
 .sh-caption .ts{display:block;font-family:ui-monospace,monospace;font-size:11px;color:var(--muted);margin-bottom:6px}
 .sh-caption.done{border-color:#356b5b}
@@ -174,7 +200,8 @@ header .lang-sel:hover{border-color:#4aa589}
 .sh-takes .tk-del{font-size:11px;line-height:1;padding:3px 5px;border-radius:6px;background:none;border:1px solid transparent;color:var(--muted);cursor:pointer}
 .sh-takes .tk-del:hover{color:#ff8a8a;border-color:#7a3b3b;background:rgba(255,138,138,.08)}
 .sh-takes .hint{font-size:11px;color:var(--muted)}
-footer{padding:8px 20px;border-top:1px solid var(--border);font-size:11px;color:var(--muted)}
+footer{padding:10px 20px;border-top:1px solid var(--border);font-size:11px;color:var(--muted);display:flex;align-items:center;gap:14px;flex-wrap:wrap;line-height:1.6}
+footer #verTag{margin-left:auto;font-family:ui-monospace,monospace}
 /* connection overlay */
 .netmask{position:fixed;inset:0;background:transparent;display:none;align-items:center;justify-content:center;z-index:200;padding:24px}
 .netmask.open{display:flex}
@@ -198,23 +225,33 @@ footer{padding:8px 20px;border-top:1px solid var(--border);font-size:11px;color:
 @media (max-width:640px){
   main{flex-direction:column}
   aside{width:100%;max-height:38vh;border-right:0;border-bottom:1px solid var(--border)}
+  .ctrl-sep{display:none}
   section.stage{padding:10px}
   footer{font-size:10px;line-height:1.6}
 }
-::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:#33333c;border-radius:8px}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#3a3a45;border-radius:9px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:#55555f;background-clip:padding-box}
+/* No visible scrollbar on the stage: a one-frame scroll-threshold crossing at the
+   end of a sentence otherwise flashes a thumb on the right edge. Wheel/touch scroll
+   still works, and fitStage() keeps content inside the viewport. */
+section.stage::-webkit-scrollbar{display:none}
 </style>
 </head>
 <body>
 <header>
   <h1><span class="brand-y">Y</span><span data-i18n="Local YouTube Viewer">Local YouTube Viewer</span></h1>
-  <span class="badge conn st-check" id="connBadge" data-i18n-title="Click to recheck the YouTube connection" title="Click to recheck the YouTube connection"><span class="dot"></span><span id="connText" data-i18n="Checking connection...">Checking connection...</span></span>
+  <button class="aside-toggle" id="asideBtn" type="button" data-i18n-title="Hide or show the playlist sidebar" title="Hide or show the playlist sidebar" aria-label="Hide or show the playlist sidebar" aria-expanded="true">
+    <svg class="ico-hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 8 5 12l4 4"/><path d="M13 7h7M13 12h7M13 17h7"/></svg>
+    <svg class="ico-show" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 4 4-4 4"/><path d="M13 7h7M13 12h7M13 17h7"/></svg>
+  </button>
   <div class="now" id="now"></div>
   <select class="lang-sel" id="langSel" data-i18n-title="Interface language" title="Interface language">
     <option value="en" selected>English</option>
     <option value="zh-CN">简体中文</option>
     <option value="zh-TW">繁體中文</option>
   </select>
-  <button class="fs-btn" id="asideBtn" data-i18n-title="Hide or show the playlist sidebar" title="Hide or show the playlist sidebar">☰ Hide list</button>
   <button class="fs-btn" id="fsBtn" data-i18n-title="Fullscreen (hide browser UI)" data-i18n="⛶ Fullscreen" title="Fullscreen (hide browser UI)">⛶ Fullscreen</button>
 </header>
 <main>
@@ -265,20 +302,23 @@ footer{padding:8px 20px;border-top:1px solid var(--border);font-size:11px;color:
     </div>
     <div class="placeholder" id="ph">
       <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M10 9l5 3-5 3z"/></svg>
-      <div data-i18n="Pick a video from the playlist or a channel to start">Pick a video from the playlist or a channel to start</div>
+      <div class="ph-title" data-i18n="Pick a video from the playlist or a channel to start">Pick a video from the playlist or a channel to start</div>
     </div>
     <div class="controls">
       <button class="ctrl-btn" id="prevBtn" data-i18n-title="Previous" title="Previous">⏮</button>
       <button class="ctrl-btn main" id="playBtn" data-i18n-title="Play / pause" title="Play / pause">▶</button>
       <button class="ctrl-btn" id="nextBtn" data-i18n-title="Next" title="Next">⏭</button>
+      <span class="ctrl-sep"></span>
       <button id="shuffleBtn" data-i18n-title="Shuffle the playlist" title="Shuffle the playlist">🔀</button>
       <button id="loopBtn" data-i18n-title="Repeat the playlist" title="Repeat the playlist">🔁</button>
+      <span class="ctrl-sep"></span>
       <select id="rateSel" class="rate-sel" data-i18n-title="Playback speed" title="Playback speed" aria-label="Playback speed">
         <option value="0.25">0.25×</option><option value="0.5">0.5×</option>
         <option value="0.75">0.75×</option><option value="1" selected>1×</option>
         <option value="1.25">1.25×</option><option value="1.5">1.5×</option>
         <option value="1.75">1.75×</option><option value="2">2×</option>
       </select>
+      <span class="ctrl-sep"></span>
       <button id="ccBtn" data-i18n-title="Sentence playback" data-i18n="📝 Sentence playback" title="Sentence playback">📝 Sentence playback</button>
     </div>
     <div class="transcript" id="transcript">
@@ -320,6 +360,7 @@ footer{padding:8px 20px;border-top:1px solid var(--border);font-size:11px;color:
         <span class="tr-info" id="trInfo" aria-live="polite" data-i18n="Loading...">Loading...</span>
         <select id="trLang" data-i18n-title="Caption language" title="Caption language"></select>
         <span id="trOnlyTools" style="display:flex;gap:8px;align-items:center">
+          <button id="trRetry" data-i18n="Retry captions" data-i18n-title="Retry captions" title="Retry captions" style="display:none;font-size:11px;padding:5px 9px;color:var(--accent)">Retry captions</button>
           <button id="trCopy" data-i18n="Copy all" style="font-size:11px;padding:5px 9px">Copy all</button>
         </span>
       </div>
@@ -335,7 +376,7 @@ footer{padding:8px 20px;border-top:1px solid var(--border);font-size:11px;color:
     </div>
   </section>
 </main>
-<footer><span data-i18n="Playback via the official YouTube iframe · Channel data proxied by the local server · Data stays on this machine">Playback via the official YouTube iframe · Channel data proxied by the local server · Data stays on this machine</span> · <span data-i18n="Shortcuts: Space play/pause · ←/→ previous/next · C sentence playback · F fullscreen · Esc close">Shortcuts: Space play/pause · ←/→ previous/next · C sentence playback · F fullscreen · Esc close</span> · <span id="verTag">v1.0.0</span></footer>
+<footer><span class="badge conn st-check" id="connBadge" data-i18n-title="Click to recheck the YouTube connection" title="Click to recheck the YouTube connection"><span class="dot"></span><span id="connText" data-i18n="Checking connection...">Checking connection...</span></span><span data-i18n="Playback via the official YouTube iframe · Channel data proxied by the local server · Data stays on this machine">Playback via the official YouTube iframe · Channel data proxied by the local server · Data stays on this machine</span><span data-i18n="Shortcuts: Space play/pause · ←/→ previous/next · C sentence playback · F fullscreen · Esc close">Shortcuts: Space play/pause · ←/→ previous/next · C sentence playback · F fullscreen · Esc close</span><span id="verTag">v1.0.0</span></footer>
 
 <div class="vol-pop" id="volPop" role="dialog" aria-label="Recording volume settings">
   <h3 data-i18n="Recording volume settings">Recording volume settings</h3>
@@ -354,6 +395,10 @@ footer{padding:8px 20px;border-top:1px solid var(--border);font-size:11px;color:
   <label class="vol-row">
     <span class="vol-lab"><span data-i18n="Speech starts early by">Speech starts early by</span><b id="volLeadVal">300ms</b></span>
     <input type="range" id="volLead" min="0" max="800" step="25" value="300" data-i18n-title="Start audio this much before the caption time (auto captions lag the real speech)" title="Start audio this much before the caption time (auto captions lag the real speech)">
+  </label>
+  <label class="vol-row">
+    <span class="vol-lab"><span data-i18n="Speech ends early by">Speech ends early by</span><b id="volTailVal">300ms</b></span>
+    <input type="range" id="volTail" min="0" max="800" step="25" value="300" data-i18n-title="Stop audio this much before the caption end, so the next sentence does not bleed in" title="Stop audio this much before the caption end, so the next sentence does not bleed in">
   </label>
   <button class="vol-reset" id="volReset" data-i18n="Reset to defaults">Reset to defaults</button>
 </div>
@@ -537,11 +582,12 @@ const I18N={
 'Your recording volume when played alone':'单独播放录音时的音量',
 'Speech starts early by':'语音提前开始',
 'Start audio this much before the caption time (auto captions lag the real speech)':'在原字幕时间前这么早开始播放声音（自动字幕比真实语音滞后）',
+'Speech ends early by':'语音提前结束',
+'Stop audio this much before the caption end, so the next sentence does not bleed in':'在原字幕结束前这么早停止播放，避免下一句的开头混入本句',
 'Reset to defaults':'恢复默认',
 'Retry connection':'重新检测连接',
 'Hide or show the playlist sidebar':'隐藏或显示播放列表栏',
-'☰ Hide list':'☰ 隐藏列表',
-'☰ Show list':'☰ 显示列表'
+'Retry captions':'重试加载字幕'
 },
 'zh-TW':{
 'Local YouTube Viewer':'本機 YouTube 播放器',
@@ -709,11 +755,12 @@ const I18N={
 'Your recording volume when played alone':'單獨播放錄音時的音量',
 'Speech starts early by':'語音提前開始',
 'Start audio this much before the caption time (auto captions lag the real speech)':'在原字幕時間前這麼早開始播放聲音（自動字幕比真實語音落後）',
+'Speech ends early by':'語音提前結束',
+'Stop audio this much before the caption end, so the next sentence does not bleed in':'在原字幕結束前這麼早停止播放，避免下一句的開頭混入本句',
 'Reset to defaults':'恢復預設',
 'Retry connection':'重新偵測連線',
 'Hide or show the playlist sidebar':'隱藏或顯示播放清單欄',
-'☰ Hide list':'☰ 隱藏清單',
-'☰ Show list':'☰ 顯示清單'
+'Retry captions':'重試載入字幕'
 }
 };
 let LANG='en';
@@ -746,16 +793,17 @@ try{const r=parseFloat(localStorage.getItem('yt-viewer-rate'));if(SPEEDS.include
 /* recording playback volumes are local playback preferences (not shared state):
    orig = YouTube volume during Compare (0-100), rec = your take during Compare (0-1),
    solo = your take played alone (0-1), lead = how early (ms) to unmute before a
-   caption's timestamp (auto captions lag the real speech). Defaults: previous hardcoded
-   values, plus 300 ms of speech-lead compensation. */
+   caption's timestamp (auto captions lag the real speech), tail = how early (ms) to
+   stop before the caption end so the next sentence does not bleed in. Defaults: previous
+   hardcoded values, plus 300 ms each of speech-lead / speech-end compensation. */
 const VOL_KEY='yt-viewer-vol';
-const VOL_DEF={orig:70,rec:0.22,solo:0.9,lead:300};
+const VOL_DEF={orig:70,rec:0.22,solo:0.9,lead:300,tail:300};
 let volPref={...VOL_DEF};
 try{const v=JSON.parse(localStorage.getItem(VOL_KEY)||'{}');
   const clamp=(x,lo,hi)=>Number.isFinite(x)?Math.min(hi,Math.max(lo,x)):null;
-  const o=clamp(v.orig,0,100), r=clamp(v.rec,0,1), s=clamp(v.solo,0,1), l=clamp(v.lead,0,800);
+  const o=clamp(v.orig,0,100), r=clamp(v.rec,0,1), s=clamp(v.solo,0,1), l=clamp(v.lead,0,800), tl=clamp(v.tail,0,800);
   if(o!==null)volPref.orig=o; if(r!==null)volPref.rec=r; if(s!==null)volPref.solo=s;
-  if(l!==null)volPref.lead=l;
+  if(l!==null)volPref.lead=l; if(tl!==null)volPref.tail=tl;
 }catch(e){}
 function saveVolPref(){try{localStorage.setItem(VOL_KEY,JSON.stringify(volPref));}catch(e){}}
 
@@ -901,8 +949,8 @@ function render(){
       const el=document.createElement('div');
       el.className='item'+(i===current?' active':'');
       const faved=favorites.some(f=>f.id===v.id);
-      el.innerHTML='<img src="https://i.ytimg.com/vi/'+v.id+'/mqdefault.jpg" alt="">'+
-        '<div class="meta"><div class="title" title="'+esc(v.title)+'">'+esc(v.title)+'</div><div class="sub">'+(v.duration?v.duration+' · ':'')+v.id+'</div></div>'+
+      el.innerHTML='<img src="https://i.ytimg.com/vi/'+esc(v.id)+'/mqdefault.jpg" alt="">'+
+        '<div class="meta"><div class="title" title="'+esc(v.title)+'">'+esc(v.title)+'</div><div class="sub">'+(v.duration?v.duration+' · ':'')+esc(v.id)+'</div></div>'+
         '<button class="fav'+(faved?' on':'')+'" title="'+t(faved?'Remove from favorites':'Save to favorites')+'">'+(faved?'★':'☆')+'</button>'+
         '<button class="del" title="'+t('Remove')+'">✕</button>';
       el.onclick=e=>{
@@ -972,8 +1020,11 @@ function ensurePlayer(id,autoplay){
   try{same=player.getVideoData&&player.getVideoData().video_id===id;}catch(e){}
   if(same){if(autoplay)player.playVideo();}
   else{
-    player.loadVideoById(id);
-    // loadVideoById resets playback rate to 1x; reapply after it settles
+    // cueVideoById loads without playing: a remote state change in another tab
+    // updates the video here without suddenly starting audio.
+    if(autoplay)player.loadVideoById(id);
+    else{try{player.cueVideoById(id);}catch(e){player.loadVideoById(id);}}
+    // loadVideoById/cueVideoById reset playback rate to 1x; reapply after it settles
     setTimeout(()=>{if(player&&apiReady){try{player.setPlaybackRate(playbackRate);}catch(e){}}},300);
   }
 }
@@ -983,7 +1034,7 @@ function play(i){
   stopDictPlayback();
   stopShadowPlayback();
   cancelCountdown();
-  if(recTarget!==null){if(mediaRec&&mediaRec.state!=='inactive'){try{mediaRec.onstop=null;}catch(e){}mediaRec.stop();}recTarget=null;}
+  abortRecording();
   current=(i+playlist.length)%playlist.length;
   ensurePlayer(playlist[current].id,true);
   if(trOpen&&trVid!==playlist[current].id)loadCaptions(playlist[current].id);
@@ -1055,8 +1106,8 @@ try{asideHidden=localStorage.getItem(ASIDE_KEY)==='1';}catch(e){}
 function syncAsideBtn(){
   const b=document.getElementById('asideBtn');
   if(!b)return;
-  b.textContent=t(asideHidden?'☰ Show list':'☰ Hide list');
   b.classList.toggle('active',asideHidden);
+  b.setAttribute('aria-expanded',String(!asideHidden));
 }
 function applyAside(){
   document.body.classList.toggle('aside-hidden',asideHidden);
@@ -1096,7 +1147,7 @@ function renderChannels(){
     channelVideos.forEach((v,i)=>{
       const faved=favorites.some(f=>f.id===v.id);
       html+='<div class="vid"><img src="'+esc(v.thumb||('https://i.ytimg.com/vi/'+v.id+'/mqdefault.jpg'))+'" alt="" data-play="'+i+'">'+
-        '<div class="meta"><div class="t" data-play="'+i+'" title="'+esc(v.title)+'">'+esc(v.title)+'</div><div class="d">'+(v.duration?esc(v.duration)+' · ':'')+v.id+'</div>'+
+        '<div class="meta"><div class="t" data-play="'+i+'" title="'+esc(v.title)+'">'+esc(v.title)+'</div><div class="d">'+(v.duration?esc(v.duration)+' · ':'')+esc(v.id)+'</div>'+
         '<div class="acts"><button class="primary" data-play="'+i+'">'+t('▶ Play')+'</button><button data-add="'+i+'">'+t('+ Add to list')+'</button><button class="fav'+(faved?' on':'')+'" data-fav="'+i+'" title="'+t(faved?'Remove from favorites':'Save to favorites')+'">'+(faved?'★':'☆')+'</button></div></div></div>';
     });
     if(chMore)html+='<button class="load-more" id="chMoreBtn">'+t('Load more videos')+'</button>';
@@ -1148,15 +1199,17 @@ function renderFavorites(){
   favorites.forEach((v,i)=>{
     const el=document.createElement('div');
     el.className='item';
-    el.innerHTML='<img src="https://i.ytimg.com/vi/'+v.id+'/mqdefault.jpg" alt="">'+
-      '<div class="meta"><div class="title" title="'+esc(v.title)+'">'+esc(v.title)+'</div><div class="sub">'+(v.duration?v.duration+' · ':'')+v.id+'</div>'+
+    el.innerHTML='<img src="https://i.ytimg.com/vi/'+esc(v.id)+'/mqdefault.jpg" alt="">'+
+      '<div class="meta"><div class="title" title="'+esc(v.title)+'">'+esc(v.title)+'</div><div class="sub">'+(v.duration?v.duration+' · ':'')+esc(v.id)+'</div>'+
       '<div class="acts"><button data-fplay="'+i+'">'+t('▶ Play')+'</button><button data-fadd="'+i+'">'+t('+ Add to list')+'</button></div></div>'+
       '<button class="fav on" title="'+t('Remove from favorites')+'">★</button>';
     el.querySelector('img').onclick=()=>playFavorite(i);
     el.querySelector('[data-fplay]').onclick=()=>playFavorite(i);
-    el.querySelector('[data-fadd]').onclick=()=>{
-      if(playlist.some(p=>p.id===v.id))return;
+    const fadd=el.querySelector('[data-fadd]');
+    fadd.onclick=()=>{
+      if(playlist.some(p=>p.id===v.id)){fadd.textContent=t('In playlist');fadd.disabled=true;return;}
       playlist.push({id:v.id,title:v.title,duration:v.duration});save();render();
+      fadd.textContent=t('Added');fadd.disabled=true;
     };
     el.querySelector('.fav').onclick=()=>toggleFavorite(v);
     box.appendChild(el);
@@ -1180,6 +1233,12 @@ async function selectChannel(id,info){
   try{
     const j=await api('/api/videos?id='+encodeURIComponent(id)+'&pages=2');
     channelVideos=j.videos||[];chMore=!!j.more;
+    // A pasted URL/@handle would otherwise be stored as the channel name; use
+    // the real title resolved from the channel page so the sidebar reads clean.
+    if(j.channelName){
+      const c=channels.find(x=>x.id===id);
+      if(c&&c.name!==j.channelName){c.name=j.channelName;save();}
+    }
     if(!channelVideos.length){setHint('No videos found for this channel. It may be empty or YouTube may have changed its API.');}
     else setHint('Channel videos loaded. Click a thumbnail to play, or + to add to the playlist.');
   }catch(e){
@@ -1187,6 +1246,23 @@ async function selectChannel(id,info){
   }
   if(loadBtn){loadBtn.disabled=false;loadBtn.classList.remove('busy');loadBtn.textContent=t('Load channel');}
   renderChannels();
+}
+
+/* Older saved channels may still show a pasted URL/@handle as their name.
+   Resolve those labels from the channel page's title in the background. */
+async function healChannelNames(){
+  if(location.protocol==='file:'||!channels.length)return;
+  const looksLink=s=>/^https?:\/\//i.test(s||'')||/^@/.test(s||'');
+  const stale=channels.filter(c=>c&&c.id&&((c.name===c.id&&looksLink(c.id))||looksLink(c.name)));
+  for(const c of stale){
+    try{
+      const j=await api('/api/channelname?id='+encodeURIComponent(c.id));
+      if(j.channelName&&j.channelName!==c.name){
+        const cur=channels.find(x=>x.id===c.id);
+        if(cur){cur.name=j.channelName;save();renderChannels();}
+      }
+    }catch(e){}
+  }
 }
 
 async function loadMoreChannel(){
@@ -1241,6 +1317,14 @@ let soloAudio=null, soloOnEnd=null, soloRecId=null;  // recording played on its 
 const audioCache={}; // recId -> HTMLAudioElement (blob url)
 const audioLead={};  // recId -> seconds of leading silence to skip so speech starts on time
 let leadCtx=null;    // shared AudioContext for lead-silence detection
+let audioReqSeq=0;   // invalidates stale getAudio() awaits when play/stop is clicked again
+function dropAudio(id){
+  // Revoke the blob URL before dropping the element so the decoded audio buffer
+  // can be reclaimed instead of living until the tab closes.
+  const a=audioCache[id];
+  if(a){try{if(a.src&&a.src.startsWith('blob:'))URL.revokeObjectURL(a.src);}catch(e){}}
+  delete audioCache[id];delete audioLead[id];
+}
 
 /* Find the leading silence in a recording (reaction time before the user starts
    speaking). Shadowing starts recording after a 3s countdown, so most takes begin
@@ -1308,6 +1392,25 @@ function cancelCountdown(){
   if(recCountTimer){clearInterval(recCountTimer);recCountTimer=null;}
   recPending=-1;recCount=0;
 }
+/* Release the microphone once nothing is recording/counting down, so the browser
+   mic indicator does not stay on for the whole session after the first take. */
+function releaseMic(){
+  if(!mediaStream)return;
+  try{mediaStream.getTracks().forEach(t=>t.stop());}catch(e){}
+  mediaStream=null;
+}
+function maybeReleaseMic(){
+  if(recTarget===null&&recPending<0&&!(mediaRec&&mediaRec.state!=='inactive'))releaseMic();
+}
+/* Discard an in-progress take and stop the stream (context change: sentence
+   navigation, video switch, caption reload, closing the transcript). */
+function abortRecording(){
+  if(recTarget!==null){
+    if(mediaRec&&mediaRec.state!=='inactive'){try{mediaRec.onstop=null;}catch(e){}mediaRec.stop();}
+    recTarget=null;
+  }
+  releaseMic();
+}
 
 function beginRecording(i){
   if(!trSentences[i])return;
@@ -1315,10 +1418,10 @@ function beginRecording(i){
   const mime=['audio/webm;codecs=opus','audio/webm','audio/mp4'].find(m=>MediaRecorder.isTypeSupported(m))||'';
   try{
     mediaRec=new MediaRecorder(mediaStream,mime?{mimeType:mime}:undefined);
-  }catch(e){showMsg('Could not start recording: {0}',e.message);recTarget=null;return;}
+  }catch(e){showMsg('Could not start recording: {0}',e.message);recTarget=null;releaseMic();return;}
   mediaRec.ondataavailable=e=>{if(e.data&&e.data.size)recChunks.push(e.data);};
   mediaRec.onstop=()=>saveRecording(i);
-  try{mediaRec.start();}catch(e){showMsg('Could not start recording: {0}',e.message);recTarget=null;return;}
+  try{mediaRec.start();}catch(e){showMsg('Could not start recording: {0}',e.message);recTarget=null;releaseMic();return;}
   recStartTs=Date.now();
   renderShadow();
   setTrInfo('● Recording sentence {0}. Finish the whole sentence (to . ? or !), then click "■ Stop"',i+1);
@@ -1360,6 +1463,7 @@ async function startRecord(i){
 function stopRecord(){
   if(recPending>=0){
     cancelCountdown();
+    maybeReleaseMic();
     renderShadow();
     setTrInfo('Recording cancelled');
     return;
@@ -1381,6 +1485,7 @@ async function saveRecording(i){
   const dur=(Date.now()-recStartTs)/1000;
   recTarget=null;
   renderShadow();
+  maybeReleaseMic();  // recording finished; stop the mic unless a new take is pending
   if(!recChunks.length){setTrInfo('Recording was empty and was not saved');return;}
   const blob=new Blob(recChunks,{type:mediaRec.mimeType||'audio/webm'});
   const dataUrl=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(blob);});
@@ -1391,7 +1496,7 @@ async function saveRecording(i){
     const j=await r.json();
     if(!r.ok||j.ok===false)throw new Error(j.error||('HTTP '+r.status));
     recordings[id]={vid:trVid,lang,t:c.t,d:c.d,text:c.text,dur:Math.round(dur*10)/10,ts:Date.now(),no};
-    delete audioCache[id];
+    dropAudio(id);
     save();
     renderShadow();
     setTrInfo('Recording saved ({0} s). {1} take(s) saved for this sentence',Math.round(dur*10)/10,recTakes(c).length);
@@ -1400,8 +1505,10 @@ async function saveRecording(i){
 }
 
 async function deleteRecording(id){
+  if(soloRecId===id)stopSoloRecording();
+  if(cmpPending&&cmpPending.id===id)stopCompare();
   try{await fetch('/api/recording?id='+encodeURIComponent(id),{method:'DELETE'});}catch(e){}
-  delete recordings[id];delete audioCache[id];
+  delete recordings[id];dropAudio(id);
   save();renderShadow();
   setTrInfo('Recording deleted');
 }
@@ -1428,6 +1535,7 @@ function setSoloBtn(key){
   b.textContent=t(key);
 }
 function stopSoloRecording(){
+  audioReqSeq++;
   if(soloAudio){
     try{soloAudio.onended=null;soloAudio.pause();soloAudio.currentTime=0;}catch(e){}
     soloAudio=null;
@@ -1460,6 +1568,7 @@ async function playRecordingOnly(id){
   stopSoloRecording();
   stopCompare();
   stopShadowPlayback();
+  const seq=++audioReqSeq;
   /* Park the video on this sentence (same anchor Compare uses: the first spoken
      word) but keep it paused — the picture and subtitle line up, while only the
      recording makes sound. No lead-in/playback here: we don't want the original. */
@@ -1471,7 +1580,8 @@ async function playRecordingOnly(id){
     try{player.seekTo(at,true);}catch(e){}
   }
   let a;
-  try{a=await getAudio(id);}catch(e){showMsg('Could not load the recording: {0}',e.message);return;}
+  try{a=await getAudio(id);}catch(e){if(seq===audioReqSeq)showMsg('Could not load the recording: {0}',e.message);return;}
+  if(seq!==audioReqSeq)return;
   soloAudio=a;
   soloRecId=id;
   try{a.volume=volPref.solo;}catch(e){}
@@ -1486,6 +1596,7 @@ async function playRecordingOnly(id){
   setTrInfo('▶ Playing your recording only');
 }
 function stopCompare(){
+  audioReqSeq++;
   stopSoloRecording();
   if(cmpTimer){clearInterval(cmpTimer);cmpTimer=null;}
   cmpPending=null;
@@ -1510,12 +1621,14 @@ async function playCompare(id){
   // at the old sentence). Stop both before starting.
   stopShadowPlayback();
   stopDictPlayback();
+  const seq=++audioReqSeq;
   /* balance the two tracks: keep the original clearly audible as the reference
      bed, with your take sitting under it so neither voice masks the other. */
   const ORIG_VOL=volPref.orig;   // YouTube original during compare, 0-100 (0 while lead-in buffers)
   const REC_VOL=volPref.rec;     // your recording (HTMLAudioElement.volume, 0-1)
   let a;
-  try{a=await getAudio(id);}catch(e){showMsg('Could not load the recording: {0}',e.message);return;}
+  try{a=await getAudio(id);}catch(e){if(seq===audioReqSeq)showMsg('Could not load the recording: {0}',e.message);return;}
+  if(seq!==audioReqSeq)return;
   cmpAudio=a;
   try{a.volume=REC_VOL;}catch(e){}
   // Same guard as shadow/dictation: a player still muted from a previous lead-in
@@ -1645,7 +1758,45 @@ function buildSentences(cues){
   return out;
 }
 
-let trLoading=false;
+let capSeq=0;  // generation counter: only the newest caption request may update the UI
+let trRetryable=false;
+function setNavEnabled(on){navPrev.disabled=navNext.disabled=navPlay.disabled=navProg.disabled=!on;}
+/* One place for every failed-caption state: clear stale sentences, disable the
+   controls that cannot work without captions, and expose a retry when useful. */
+function setCaptionUnavailable(key,retryable){
+  trCues=[];trSentences=[];dictAnswered=[];
+  trLangSel.innerHTML='';trLangSel.style.display='none';
+  resetDict();renderDict();renderShadow();
+  setNavEnabled(false);setNavPlayLabel(false);
+  // Dictation stays usable: typing by ear does not need captions, but the two
+  // buttons that compare against an original do. Disable them, not the input.
+  document.getElementById('dictCheck').disabled=true;
+  document.getElementById('dictReveal').disabled=true;
+  // No sentence to record or play back — disable all three Recording buttons here
+  // as well, so the state is correct even before renderShadow() runs.
+  document.getElementById('shRec').disabled=true;
+  document.getElementById('shRecPlay').disabled=true;
+  document.getElementById('shCompare').disabled=true;
+  setTrInfo(key);
+  trRetryable=retryable;
+  const rb=document.getElementById('trRetry'),cp=document.getElementById('trCopy');
+  if(rb)rb.style.display=retryable?'':'none';
+  // No sentences to copy in any failure state — show the Copy button only when ready.
+  if(cp)cp.style.display='none';
+}
+function setCaptionReady(){
+  trRetryable=false;
+  trLangSel.style.display='';
+  document.getElementById('dictCheck').disabled=false;
+  document.getElementById('dictReveal').disabled=false;
+  document.getElementById('shRec').disabled=false;
+  document.getElementById('shRecPlay').disabled=false;
+  document.getElementById('shCompare').disabled=false;
+  setNavEnabled(true);
+  const rb=document.getElementById('trRetry'),cp=document.getElementById('trCopy');
+  if(rb)rb.style.display='none';
+  if(cp)cp.style.display='';
+}
 /* A caption request can fail transiently (player metadata or XML download).
    Retry a couple of times so the first click does not require a page refresh. */
 async function captionApi(path){
@@ -1657,12 +1808,19 @@ async function captionApi(path){
   throw last;
 }
 async function loadCaptions(vid,lang){
-  if(trLoading)return;
-  trLoading=true;
+  // Each call claims a new generation. A newer call (e.g. the user switching
+  // videos while the previous captions are still downloading) supersedes this
+  // one: its late response must never write stale sentences into the new video.
+  const seq=++capSeq;
+  const fresh=()=>seq===capSeq;
   stopCompare();
   cancelCountdown();
-  if(recTarget!==null){if(mediaRec&&mediaRec.state!=='inactive'){try{mediaRec.onstop=null;}catch(e){}mediaRec.stop();}recTarget=null;}
+  abortRecording();
   trVid=vid;trSentences=[];
+  setNavEnabled(false);
+  const rb0=document.getElementById('trRetry'),cp0=document.getElementById('trCopy');
+  if(rb0)rb0.style.display='none';
+  if(cp0)cp0.style.display='none';  // hide while loading; setCaptionReady() shows it on success
   resetDict();
   setTrInfo('Loading...');
   try{
@@ -1670,8 +1828,9 @@ async function loadCaptions(vid,lang){
     if(lang){j=await captionApi('/api/captions?v='+encodeURIComponent(vid)+'&lang='+encodeURIComponent(lang));}
     else{
       const opts=await captionApi('/api/captions?v='+encodeURIComponent(vid));
+      if(!fresh())return;  // superseded while fetching the track list
       const langs=opts.langs||[];
-      if(!langs.length){setTrInfo('This video has no captions');trCues=[];trSentences=[];renderShadow();return;}
+      if(!langs.length){setCaptionUnavailable('This video has no captions',false);return;}
       trLangSel.innerHTML='';
       langs.forEach(l=>{const o=document.createElement('option');o.value=l.code;o.textContent=l.name+(l.auto?t(' (auto)'):'');trLangSel.appendChild(o);});
       // Default to English captions when available (prefer manual over auto, accept en-* variants);
@@ -1682,24 +1841,21 @@ async function loadCaptions(vid,lang){
       trLangSel.value=prefer;
       j=await captionApi('/api/captions?v='+encodeURIComponent(vid)+'&lang='+encodeURIComponent(prefer));
     }
+    if(!fresh())return;  // superseded while fetching the cues
     trCues=j.cues||[];
     trSentences=buildSentences(trCues);
     dictAnswered=new Array(trSentences.length).fill(false);
+    setCaptionReady();
     setTrInfo('');
     if(typeof resetShadow==='function')resetShadow();
     syncShadowPlayhead();
     if(dictMode)renderDict();
     // Caption load only locates the card; playback starts when the user clicks Play sentence.
   }catch(e){
-    trLangSel.innerHTML='';
-    trCues=[];trSentences=[];
-    if(String(e.message||'').includes('no captions')){
-      setTrInfo('This video has no captions');
-    }else{
-      setTrInfo('Fetch failed');
-    }
+    if(!fresh())return;  // a superseded request must not report its failure either
+    const noCap=String(e.message||'').includes('no captions');
+    setCaptionUnavailable(noCap?'This video has no captions':'Fetch failed',!noCap);
   }
-  finally{trLoading=false;}
 }
 document.getElementById('ccBtn').onclick=()=>{
   if(!needServer())return;
@@ -1708,6 +1864,7 @@ document.getElementById('ccBtn').onclick=()=>{
   document.getElementById('ccBtn').classList.toggle('active',trOpen);
   const stage=document.querySelector('.stage');
   stage.classList.toggle('with-transcript',trOpen);
+  fitStage();
   if(trOpen){
     // Entering sentence mode: pause the main video, remembering whether it was
     // playing so closing can resume it from the current position.
@@ -1720,7 +1877,7 @@ document.getElementById('ccBtn').onclick=()=>{
       if(pr.top>sr.bottom-40){try{trPanel.scrollIntoView({block:'nearest'});}catch(e){}}
     },0);
     const vid=playlist[current].id;
-    if(trVid!==vid)loadCaptions(vid);
+    if(trVid!==vid||trRetryable)loadCaptions(vid);
     else syncShadowPlayhead();
     if(!trTick)trTick=setInterval(syncShadowPlayhead,400);
   }else{
@@ -1735,16 +1892,51 @@ function resumeMainOnClose(){
 function closeTranscript(){
   trOpen=false;trPanel.classList.remove('open');document.getElementById('ccBtn').classList.remove('active');
   document.querySelector('.stage').classList.remove('with-transcript');
+  fitStage();
   stopCompare();
   stopDictPlayback();
   stopShadowPlayback();
   setDictMode(false);
   cancelCountdown();
-  if(recTarget!==null){if(mediaRec&&mediaRec.state!=='inactive'){try{mediaRec.onstop=null;}catch(e){}mediaRec.stop();}recTarget=null;}
+  abortRecording();
   if(trTick){clearInterval(trTick);trTick=null;}
   resumeMainOnClose();
 };
+/* Size the player from the space the sentence panel actually leaves, so a taller
+   dictation result or take list shrinks the video instead of overflowing the page
+   or showing an inner scrollbar. Runs on transcript/content resize and window resize. */
+let fitStageRaf=0;
+function fitStage(){
+  if(fitStageRaf)return;
+  fitStageRaf=requestAnimationFrame(()=>{
+    fitStageRaf=0;
+    const stage=document.querySelector('.stage');
+    if(!stage)return;
+    if(!trOpen){stage.style.removeProperty('--player-w');return;}
+    const cs=getComputedStyle(stage);
+    const padT=parseFloat(cs.paddingTop)||0,padB=parseFloat(cs.paddingBottom)||0;
+    const padL=parseFloat(cs.paddingLeft)||0,padR=parseFloat(cs.paddingRight)||0;
+    const controls=document.querySelector('.controls');
+    const cc=controls?getComputedStyle(controls):null;
+    const ctlH=controls?controls.getBoundingClientRect().height+(parseFloat(cc.marginTop)||0)+(parseFloat(cc.marginBottom)||0):0;
+    const tr=document.getElementById('transcript');
+    const tc=getComputedStyle(tr);
+    const trH=tr.getBoundingClientRect().height+(parseFloat(tc.marginTop)||0)+(parseFloat(tc.marginBottom)||0);
+    const availH=Math.max(0,stage.clientHeight-padT-padB-ctlH-trH);
+    const maxW=Math.max(0,stage.clientWidth-padL-padR);
+    const w=Math.floor(Math.min(960,maxW,availH*16/9));
+    stage.style.setProperty('--player-w',Math.max(0,w)+'px');
+  });
+}
+if(window.ResizeObserver){
+  const ro=new ResizeObserver(()=>fitStage());
+  ro.observe(document.getElementById('transcript'));
+  const controls=document.querySelector('.controls');
+  if(controls)ro.observe(controls);
+}
+window.addEventListener('resize',fitStage);
 trLangSel.onchange=()=>{if(trVid)loadCaptions(trVid,trLangSel.value);};
+document.getElementById('trRetry').onclick=()=>{if(trVid)loadCaptions(trVid);};
 document.getElementById('trCopy').onclick=async()=>{
   if(!trSentences.length)return;
   const text=trSentences.map(c=>'['+fmtTime(c.t)+'] '+c.text).join('\n');
@@ -1771,11 +1963,16 @@ function refreshNav(){
 function moveToSentence(idx,autoPlay){
   if(!trSentences.length)return;
   idx=(idx+trSentences.length)%trSentences.length;
+  if(idx===(dictMode?dictIdx:shIdx))return;
+  // Switching sentences ends anything still tied to the previous one: a running
+  // compare, a record countdown, or an unfinished take (discarded, like leaving
+  // the transcript or switching video).
+  stopCompare();
+  cancelCountdown();
+  abortRecording();
   if(dictMode){
-    if(idx===dictIdx)return;
     stopDictPlayback();dictIdx=idx;renderDict();if(autoPlay)playDict();
   }else{
-    if(idx===shIdx)return;
     stopShadowPlayback();shIdx=idx;renderShadow();if(autoPlay)playShadow();
   }
 }
@@ -1834,7 +2031,9 @@ function setDictMode(on){
 document.querySelectorAll('#trTabs .tr-tab').forEach(x=>x.onclick=()=>{
   const want=x.dataset.trmode==='dict';
   if(want===dictMode)return;
-  if(!trSentences.length){setTrInfo('No captions to display.');return;}
+  // Tabs are always reachable. With no captions, keep the failure reason in the
+  // status bar instead of blocking the click — each tab then shows its own empty state.
+  if(!trSentences.length)setTrInfo(trRetryable?'Fetch failed':'This video has no captions');
   setDictMode(want);
   if(!want)resetShadow();  // entering Recording: locate the card on the playhead,
                            // but do not restart playback (that seeked to the first sentence)
@@ -1878,8 +2077,8 @@ function playDict(){
   player.seekTo(startAt,true);
   player.playVideo();
   setNavPlayLabel(true);
-  // pause exactly at the end of this sentence
-  const stopAt=c.t+Math.max(0.6,c.d||0);
+  // pause at the adjusted end of this sentence (see sentenceStopAt)
+  const stopAt=sentenceStopAt(c);
   dictTimer=setInterval(()=>{
     if(!dictMode){stopDictPlayback();return;}
     let cur=0;try{cur=player.getCurrentTime?player.getCurrentTime():0;}catch(e){}
@@ -1919,6 +2118,20 @@ function normWords(s){
    for them clipped the first syllable (">> What" became "hat"). A normal sentence
    already starts at its first word, so return c.t directly: pushing it to a later cue
    would shrink Compare's play window to a fraction of a second. */
+/* Stop point for one sentence in Shadow/Dictation. The raw caption end equals the
+   next cue's start, and the next sentence unmutes `lead` ms early — so stopping at
+   the raw end plays the next sentence's opening. Pull the stop back by `tail` ms
+   and keep a floor so an aggressive setting never silences the whole sentence. */
+function sentenceStopAt(c){
+  const t0=Number(c&&c.t)||0, d=Math.max(0.6,Number(c&&c.d)||0);
+  const tail=Math.max(0,Number(volPref.tail)||0)/1000;
+  // Mirror the lead unmute's 20ms safety margin so stop lands exactly where the
+  // next sentence starts sounding — no gap, no bleed. With equal lead/tail (both
+  // 300ms default) the two windows are contiguous.
+  const stop=t0+d-tail-0.02;
+  const unmuteAt=t0-Math.max(0,Number(volPref.lead)||0)/1000-0.02;
+  return Math.max(stop, unmuteAt+0.25);
+}
 function voiceStartOf(c){
   if(!c)return 0;
   const text=String(c.text||'');
@@ -2024,10 +2237,16 @@ function renderShadow(){
     shCaption.innerHTML='<span class="ts">—</span>'+t('No captions to display.');
     shCaption.classList.remove('done');
     shTakes.innerHTML='';
-    shRecBtn.disabled=true;document.getElementById('shCompare').disabled=true;
+    shRecBtn.disabled=true;
+    document.getElementById('shRecPlay').disabled=true;document.getElementById('shCompare').disabled=true;
     return;
   }
-  shRecBtn.disabled=false;document.getElementById('shCompare').disabled=false;
+  shRecBtn.disabled=false;
+  // Play recording / Compare need at least one take on THIS sentence. Disable them
+  // when there is none, instead of leaving them clickable but silently doing nothing.
+  const hasTake=recTakes(c).length>0;
+  document.getElementById('shRecPlay').disabled=!hasTake;
+  document.getElementById('shCompare').disabled=!hasTake;
   shCaption.classList.remove('done');   // a different sentence is now shown
   shCaption.innerHTML='<span class="ts">'+fmtTime(c.t)+'</span>'+esc(c.text);
   // take chips: click Rec to compare, click ✕ to delete
@@ -2035,7 +2254,7 @@ function renderShadow(){
   shTakes.innerHTML=takes.length
     ? takes.map(([id,r],n)=>{
         const num=(typeof r.no==='number'?r.no:n+1);
-        return '<span class="tk-wrap"><button class="tk" data-cmp="'+id+'" title="'+t('Play recording Rec{0}: original + your recording',num)+'">Rec'+num+'</button><button class="tk-del" data-del="'+id+'" title="'+t('Delete Rec{0}',num)+'">✕</button></span>';
+        return '<span class="tk-wrap"><button class="tk" data-cmp="'+esc(id)+'" title="'+t('Play recording Rec{0}: original + your recording',num)+'">Rec'+num+'</button><button class="tk-del" data-del="'+esc(id)+'" title="'+t('Delete Rec{0}',num)+'">✕</button></span>';
       }).join('')
     : '';
   // recording button state mirrors the sharing engine
@@ -2060,7 +2279,7 @@ function playShadow(){
   shUnmuted=(lead===0);
   player.seekTo(startAt,true);
   player.playVideo();
-  const stopAt=c.t+Math.max(0.6,c.d||0);
+  const stopAt=sentenceStopAt(c);
   shTimer=setInterval(()=>{
     if(!trOpen||dictMode){stopShadowPlayback();return;}
     let cur=0;try{cur=player.getCurrentTime?player.getCurrentTime():0;}catch(e){}
@@ -2264,17 +2483,19 @@ document.addEventListener('keydown',e=>{
 
 /* ---------- recording volume settings UI ---------- */
 const volBtn=document.getElementById('volBtn'), volPop=document.getElementById('volPop');
-const volRanges={orig:document.getElementById('volOrig'),rec:document.getElementById('volRec'),solo:document.getElementById('volSolo'),lead:document.getElementById('volLead')};
-const volLabels={orig:document.getElementById('volOrigVal'),rec:document.getElementById('volRecVal'),solo:document.getElementById('volSoloVal'),lead:document.getElementById('volLeadVal')};
+const volRanges={orig:document.getElementById('volOrig'),rec:document.getElementById('volRec'),solo:document.getElementById('volSolo'),lead:document.getElementById('volLead'),tail:document.getElementById('volTail')};
+const volLabels={orig:document.getElementById('volOrigVal'),rec:document.getElementById('volRecVal'),solo:document.getElementById('volSoloVal'),lead:document.getElementById('volLeadVal'),tail:document.getElementById('volTailVal')};
 function syncVolUI(){
   volRanges.orig.value=String(Math.round(volPref.orig));
   volRanges.rec.value=String(Math.round(volPref.rec*100));
   volRanges.solo.value=String(Math.round(volPref.solo*100));
   volRanges.lead.value=String(Math.round(volPref.lead));
+  volRanges.tail.value=String(Math.round(volPref.tail));
   volLabels.orig.textContent=Math.round(volPref.orig)+'%';
   volLabels.rec.textContent=Math.round(volPref.rec*100)+'%';
   volLabels.solo.textContent=Math.round(volPref.solo*100)+'%';
   volLabels.lead.textContent=Math.round(volPref.lead)+'ms';
+  volLabels.tail.textContent=Math.round(volPref.tail)+'ms';
 }
 function applyVolLive(){
   // apply tweaks immediately to whatever is currently sounding
@@ -2300,9 +2521,9 @@ document.addEventListener('click',e=>{
 for(const [key,range] of Object.entries(volRanges)){
   range.addEventListener('input',()=>{
     const n=Number(range.value);
-    // orig/lead store plain numbers (0-100 volume, 0-800 ms); rec/solo store 0-1.
-    volPref[key]=(key==='orig'||key==='lead')?n:n/100;
-    volLabels[key].textContent=n+(key==='lead'?'ms':'%');
+    // orig/lead/tail store plain numbers (0-100 volume, 0-800 ms); rec/solo store 0-1.
+    volPref[key]=(key==='orig'||key==='lead'||key==='tail')?n:n/100;
+    volLabels[key].textContent=n+(key==='lead'||key==='tail'?'ms':'%');
     saveVolPref(); applyVolLive();
   });
 }
@@ -2325,11 +2546,12 @@ async function boot(){
     const c=channels.find(x=>x.id===activeChannel);
     selectChannel(activeChannel,c);
   }
+  healChannelNames();
   checkConn();
   setInterval(()=>checkConn(),30000);
   // poll for changes made in other browsers/tabs
   setInterval(async()=>{
-    if(location.protocol==='file:')return;
+    if(location.protocol==='file:'||document.hidden)return;
     try{
       const j=await api('/api/state');
       if(j.state&&typeof j.state._t==='number'&&j.state._t>_t){
@@ -2337,7 +2559,7 @@ async function boot(){
         applyState(j.state);render();renderChannels();renderFavorites();
         if(trOpen)renderShadow();
         const nowId=playlist[current]&&playlist[current].id;
-        if(player&&nowId&&nowId!==wasPlaying)ensurePlayer(nowId,true);
+        if(player&&nowId&&nowId!==wasPlaying)ensurePlayer(nowId,false);
       }
     }catch(e){}
   },3000);

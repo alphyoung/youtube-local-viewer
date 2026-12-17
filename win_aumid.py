@@ -358,6 +358,44 @@ def register_aumid(name=APP_TITLE, icon=None, aumid=AUMID):
         return False
 
 
+def ensure_start_menu_shortcut():
+    """Create a Start-menu .lnk carrying our AUMID and icon.
+
+    This is the icon source Windows 11 actually uses for a running window that
+    has an explicit AppUserModelID: pinning such a window reads the icon of the
+    Start-menu shortcut with that ID. Without one, the shell falls back to the
+    owning executable (chrome.exe), so the taskbar button shows Chrome's icon
+    even though clicking it still launches our app via the relaunch command.
+    Creating it every launch is idempotent and self-healing.
+    """
+    if not IS_WINDOWS:
+        return False
+    try:
+        # Per-user Start menu "Programs" folder; no admin needed.
+        programs = os.path.join(os.environ['APPDATA'],
+                                'Microsoft', 'Windows', 'Start Menu', 'Programs')
+        os.makedirs(programs, exist_ok=True)
+        link = os.path.join(programs, 'YouTube Viewer.lnk')
+        pyw = sys.executable
+        if not pyw.lower().endswith('pythonw.exe'):
+            sibling = os.path.join(os.path.dirname(pyw), 'pythonw.exe')
+            if os.path.isfile(sibling):
+                pyw = sibling
+        launcher = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                'app-launcher.pyw')
+        ok = create_shortcut(link, pyw, '"' + launcher + '"', ICON,
+                             'Local YouTube Viewer - standalone app')
+        if ok:
+            # Tell the shell to refresh so a live taskbar button picks it up.
+            try:
+                ctypes.windll.shell32.SHChangeNotify(0x08000000, 0x1000, None, None)
+            except Exception:
+                pass
+        return ok
+    except Exception:
+        return False
+
+
 def create_shortcut(path, target, arguments, icon, description, aumid=AUMID):
     """Create a .lnk with the correct AUMID and icon. Returns bool."""
     if not IS_WINDOWS:
